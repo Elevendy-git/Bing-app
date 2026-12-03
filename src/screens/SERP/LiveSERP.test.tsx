@@ -34,7 +34,7 @@ describe("IAB loading feedback", () => {
     render(<LiveSERP query="Weather" />);
     await screen.findByRole("alert");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
     expect(screen.getByText("Weather")).toBeInTheDocument();
     await act(async () => resolveRetry(response("Weather")));
@@ -65,7 +65,7 @@ describe("IAB loading feedback", () => {
     vi.stubGlobal("fetch", fetcher);
     render(<LiveSERP query="Weather" />);
     await act(async () => vi.advanceTimersByTime(30000));
-    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t load results");
+    expect(screen.getByRole("alert")).toHaveTextContent("Let's try a better signal");
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 });

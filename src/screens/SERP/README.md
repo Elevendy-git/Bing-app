@@ -35,7 +35,7 @@ the origin's private palette without changing its geometry or motion parameters.
 line. The result viewport stays blank while requesting, with no centered
 “Searching Bing…” message. Valid HTML advances the line; the iframe's load event
 completes and fades it. The line is a stage estimate, not a measured download
-percentage. Errors stop it and preserve Retry, which starts fresh progress.
+percentage. Errors stop it and preserve Refresh, which starts fresh progress.
 Requests from removed documents are aborted. Retained background documents can
 finish loading without changing the active page or its progress.
 See [IAB loading motion](../../../docs/motion.md#iab-search-loading).
@@ -77,13 +77,29 @@ Feedback open their official Bing browser destinations; the prototype does not
 submit feedback itself. Both menu variants are available in Library → Overlays → Menu
 and Key screens → IAB.
 
-Key screens → IAB includes the Weather reference, SERP loading/menu/InPrivate/error,
-webpage default/bookmarked/loading/menu/InPrivate/error, and Find on page. These
+Key screens → IAB includes the Weather reference, SERP loading/menu/InPrivate/weak-signal/offline,
+webpage default/bookmarked/loading/menu/InPrivate/weak-signal/offline, and Find on page. These
 fixed presets reuse the live chrome, menus, Find controls and shared error component.
 The webpage artwork reuses the existing OpenAI Figma screenshot from Tabs Card,
 cropped to exclude its old App header and footer. Loading frames keep a blank
 document and static progress line. Presets do not fetch pages, focus inputs, write
 activity or perform browser actions, including in the enlarged preview.
+
+## Connection recovery
+
+The middle viewport follows Shareout [weak signal, 160:34630](https://www.figma.com/design/yClrtwNrFJhE7W5waPRmkv/?node-id=160-34630)
+and [no connection, 160:34728](https://www.figma.com/design/yClrtwNrFJhE7W5waPRmkv/?node-id=160-34728).
+Both reuse `BrowserLoadError`, including the original 128 × 128 illustration,
+20/26 px title, 16/22 px description and 48 px Refresh button. The App header and
+footer remain owned by SERP. The 393 × 852 source adapts to the workbench's
+402 × 874 phone by retaining 40 px copy insets and fixed illustration sizing.
+
+The Wi-Fi artwork is byte-identical to Voice Search's existing illustration and
+lives once in `src/assets/illustrations/weak-signal.png`. The warning artwork lives
+in `assets/no-connection.png`; Refresh reuses its Fluent Code Connect icon.
+Only `navigator.onLine === false` selects the offline state. Other request,
+provider or document failures retain the weak-signal recovery state. Explicitly
+offline loads skip the request; Refresh starts a new attempt after reconnection.
 
 Find on page opens after the sheet exits and reuses the Search input and iOS
 keyboard. Literal, case-insensitive matches are highlighted inside the current
@@ -111,14 +127,14 @@ remote scripts, forms and embedded frames; the parent validates message source a
 channel before navigating. Thumbnail snapshots contain no bridge and allow no scripts.
 See [IAB preview](../../../docs/iab-preview.md) for the webpage endpoint and its limits.
 
-Failed, challenged or unrecognized responses display an error with Retry instead
+Failed, challenged or unrecognized responses display an error with Refresh instead
 of replacing live data with a screenshot. The extraction relies on Bing's current
 `b_content` / `b_results` markup and can break if Bing changes it. Both `npm run dev`
 and `npm run preview` provide the API locally. A GitHub Pages workbench uses the
 separate HTTPS backend selected by `VITE_API_BASE_URL`; build configuration and
 CORS origins are documented in [backend deployment](../../../docs/backend-deployment.md).
 Static hosting alone cannot provide the adapters. Public requests omit cookies
-and authorization, and unavailable providers retain the error/Retry behavior.
+and authorization, and unavailable providers retain the error/Refresh behavior.
 
 A production mobile app needing complete Bing interaction should replace the
 viewport with a real native WebView loading the mobile Bing URL, following the

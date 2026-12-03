@@ -74,8 +74,8 @@ describe('IAB navigation within an app tab', () => {
     const serp = await loadedFrame('Bing results for Weather');
     clickLink(serp,'https://example.com/one');
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This page can’t be previewed');
-    fireEvent.click(screen.getByRole('button',{name:'Try again'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent("Let's try a better signal");
+    fireEvent.click(screen.getByRole('button',{name:'Refresh'}));
     await loadedFrame('Web page: https://example.com/one');
     expect(fetcher).toHaveBeenCalledTimes(3);
     fireEvent.click(screen.getByRole('button',{name:'Back'}));

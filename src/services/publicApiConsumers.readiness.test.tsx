@@ -45,7 +45,7 @@ describe("Public backend readiness at consumer boundaries", () => {
     await advance((url ? 10_000 : 30_000) - 1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await advance(1);
-    expect(screen.getByRole("alert")).toHaveTextContent(url ? "This page can’t be previewed" : "Couldn’t load results");
+    expect(screen.getByRole("alert")).toHaveTextContent("Let's try a better signal");
     expect(vi.mocked(fetch).mock.calls[0][1]?.signal?.aborted).toBe(true);
   });
 
@@ -74,9 +74,9 @@ describe("Public backend readiness at consumer boundaries", () => {
     vi.mocked(fetch).mockResolvedValue(results("weather") as Response);
     render(<LiveBingResults query="weather" />);
     await settle(() => {});
-    expect(screen.getByRole("alert")).toHaveTextContent("Couldn’t load results");
+    expect(screen.getByRole("alert")).toHaveTextContent("Let's try a better signal");
     expect(fetch).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
     await settle(() => {});
     expect(screen.getByTitle("Bing results for weather")).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledOnce();

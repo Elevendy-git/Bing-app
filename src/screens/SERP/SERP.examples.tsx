@@ -3,8 +3,8 @@ import { BrowserLoadError } from "./BrowserLoadError";
 import type { FindOnPageState } from "./FindOnPage";
 import styles from "./SERP.examples.module.css";
 
-export type SERPKeyScreenState = "serp-loading" | "serp-menu" | "serp-private" | "serp-error"
-  | "webpage" | "webpage-bookmarked" | "webpage-loading" | "webpage-menu" | "webpage-private" | "webpage-error" | "find";
+export type SERPKeyScreenState = "serp-loading" | "serp-menu" | "serp-private" | "serp-error" | "serp-offline"
+  | "webpage" | "webpage-bookmarked" | "webpage-loading" | "webpage-menu" | "webpage-private" | "webpage-error" | "webpage-offline" | "find";
 
 const WEBPAGE_URL = "https://openai.com/";
 const WEBPAGE_REFERENCE = new URL("../../components/TabsCard/assets/open-ai-preview.png", import.meta.url).href;
@@ -18,7 +18,7 @@ const FIND_PREVIEW: FindOnPageState = {
 export function SERPKeyScreen({ state }: { state: SERPKeyScreenState }) {
   const webPage = state.startsWith("webpage") || state === "find";
   const loading = state.endsWith("loading");
-  const content = state.endsWith("error") ? <BrowserLoadError webPage={webPage} />
+  const content = state.endsWith("error") || state.endsWith("offline") ? <BrowserLoadError kind={state.endsWith("offline") ? "offline" : "weak-signal"} />
     : loading ? <></>
     : webPage ? <img className={styles.webpageReference} src={WEBPAGE_REFERENCE}
       alt="OpenAI webpage — existing design reference" draggable={false} /> : undefined;

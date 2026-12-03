@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LiveBingResults } from "./LiveBingResults";
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 const response = (query: string) => ({ ok: true, json: async () => ({ query, html: `<p>${query} result</p>`, fetchedAt: "2026-10-15T06:00:00Z" }) });
 
 describe("Live Bing result viewport", () => {
@@ -45,22 +45,64 @@ describe("Live Bing result viewport", () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
     render(<LiveBingResults query="Weather" />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t load results");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Let's try a better signal");
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("isolates the web document and allows retry after a fetch failure", async () => {
-    const fetcher = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(response("Weather"));
+  it("keeps online transport failures in the weak-signal state and allows Refresh", async () => {
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    const fetcher = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockResolvedValueOnce(response("Weather"));
     vi.stubGlobal("fetch", fetcher);
     render(<LiveBingResults query="Weather" />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t load results");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Let's try a better signal");
+    expect(screen.queryByText("No internet connection")).not.toBeInTheDocument();
     expect(screen.queryByTitle("Bing results for Weather")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
     const frame = await screen.findByTitle("Bing results for Weather");
     expect(frame).toHaveAttribute("srcdoc", "<p>Weather result</p>");
     expect(frame).toHaveAttribute("sandbox", "");
     expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
     expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: "omit", cache: "no-store" });
+  });
+
+  it.each([undefined, "https://example.com/article"])("does not request an offline page and recovers on Refresh after reconnecting (%s)", async url => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const backend = `https://offline-${url ? "web" : "search"}-backend.onrender.com`;
+    vi.stubEnv("VITE_API_BASE_URL", backend);
+    const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ status: "ok" }) })
+      .mockResolvedValueOnce(url ? { ok: true, json: async () => ({ requestedUrl: url, sourceUrl: url,
+        html: "<p>Article</p>", fetchedAt: "2026-11-01T10:00:00Z" }) } : response("Weather"));
+    vi.stubGlobal("fetch", fetcher);
+    const onLoadStateChange = vi.fn();
+    render(<LiveBingResults query="Weather" url={url} onLoadStateChange={onLoadStateChange} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("No internet connection");
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(onLoadStateChange.mock.calls).toEqual([["loading", 0], ["error", 0]]);
+
+    online.mockReturnValue(true);
+    expect(fetcher).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    const frame = await screen.findByTitle(url ? `Web page: ${url}` : "Bing results for Weather");
+    expect(fetcher.mock.calls.map(([endpoint]) => endpoint)).toEqual([
+      `${backend}/health`,
+      `${backend}${url ? `/api/web-page?${new URLSearchParams({ url })}` : "/api/bing-serp?query=Weather"}`,
+    ]);
+    fireEvent.load(frame);
+    expect(onLoadStateChange).toHaveBeenLastCalledWith("complete", 1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("reads the current connection when an in-flight request fails", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    let reject!: (reason: Error) => void;
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise((_resolve, fail) => { reject = fail; })));
+    const onLoadStateChange = vi.fn();
+    render(<LiveBingResults query="Weather" onLoadStateChange={onLoadStateChange} />);
+    expect(fetch).toHaveBeenCalledOnce();
+    online.mockReturnValue(false);
+    reject(new TypeError("Failed to fetch"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No internet connection");
+    expect(onLoadStateChange).toHaveBeenLastCalledWith("error", 0);
   });
 
   it("aborts obsolete requests and never renders an older query over the current one", async () => {

@@ -87,7 +87,7 @@ export function VoiceSearch({ state = "listening", transcript = "Best laptops", 
       {canRetry ? <button type="button" onClick={onRetry}>{error}</button> : <p role="status">{error}</p>}
     </div>}
     {state === "offline" && <div className={styles.offline}>
-      <img src={new URL("./assets/offline.png", import.meta.url).href} width={128} height={128} alt="" />
+      <img src={new URL("../../assets/illustrations/weak-signal.png", import.meta.url).href} width={128} height={128} alt="" />
       <div className={styles.offlineCopy}><h2>You appear offline</h2>
         <p>Please find a stronger network signal, join Wi-Fi, or check your mobile data settings.</p></div>
       <button type="button" className={styles.retry} disabled={!interactive} onClick={onRetry}>

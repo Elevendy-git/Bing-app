@@ -4,7 +4,7 @@ import { publicApiUrl } from "../../services/apiUrl";
 import { awaitPublicApiReady } from "../../services/publicApiReady";
 import { searchPageIdentity, type BingPageSnapshot } from "../../services/bingPage";
 import { resultDestination, webUrl, withIABNavigation, type IABFindRequest, type IABFindResult } from "../../services/webNavigation";
-import { BrowserLoadError } from "./BrowserLoadError";
+import { BrowserLoadError, type BrowserLoadErrorKind } from "./BrowserLoadError";
 import styles from "./LiveBingResults.module.css";
 
 type Result = Omit<BingPageSnapshot, "viewportWidth" | "viewportHeight"> & { query: string; requestId: number };
@@ -21,7 +21,7 @@ export function LiveBingResults({ query, url, active = true, onNavigate, onLoadS
   onFindResult?: (result: IABFindResult) => void;
 }) {
   const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<BrowserLoadErrorKind | null>(null);
   const [attempt, setAttempt] = useState(0);
   const currentRequest = useRef(0);
   const publishedRequest = useRef<number>();
@@ -71,15 +71,16 @@ export function LiveBingResults({ query, url, active = true, onNavigate, onLoadS
     setResult(null);
     setReadyRequest(null);
     postedFindRequest.current = null;
-    setError(false);
+    setError(null);
     onLoadStateChange?.("loading", attempt);
     const fail = () => {
       if (!active) return;
-      setError(true);
+      setError(navigator.onLine === false ? "offline" : "weak-signal");
       onLoadStateChange?.("error", attempt);
     };
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const load = async () => {
+      if (navigator.onLine === false) throw new Error("Offline");
       if (import.meta.env.VITE_API_BASE_URL?.trim()) await awaitPublicApiReady(controller.signal);
       if (!active || controller.signal.aborted) return;
       // Search can try a second real provider within the backend's 20s budget;
@@ -112,7 +113,7 @@ export function LiveBingResults({ query, url, active = true, onNavigate, onLoadS
     return () => { active = false; ++currentRequest.current; clearTimeout(timeout); controller.abort(); };
   }, [query, url, attempt, onLoadStateChange]);
 
-  if (error) return <BrowserLoadError webPage={Boolean(url)} onRetry={() => setAttempt((current) => current + 1)} />;
+  if (error) return <BrowserLoadError kind={error} onRetry={() => setAttempt((current) => current + 1)} />;
   if (!result || result.query !== query) return null;
   return <iframe ref={frame} className={styles.frame} title={url ? `Web page: ${url}` : `${result.searchProvider === "duckduckgo" ? "DuckDuckGo" : "Bing"} results for ${query}`}
     srcDoc={bridgeEnabled ? withIABNavigation(result.html, channel, window.location.origin) : result.html}
@@ -129,7 +130,7 @@ export function LiveBingResults({ query, url, active = true, onNavigate, onLoadS
     }}
     onError={() => {
       if (currentRequest.current !== result.requestId) return;
-      setError(true);
+      setError(navigator.onLine === false ? "offline" : "weak-signal");
       onLoadStateChange?.("error", attempt);
     }}
     sandbox={bridgeEnabled ? "allow-scripts" : ""} referrerPolicy="no-referrer" {...{ credentialless: "" }}
