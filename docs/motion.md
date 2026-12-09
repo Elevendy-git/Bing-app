@@ -49,6 +49,43 @@ Key screens and passive Library variants remain static. Explicitly interactive
 Library previews, including the Switcher overview, use the shared presets.
 Existing explicitly specified motion is preserved until the user asks to change it.
 
+## Floating glass footer, variant morph and Inspector switch
+
+Visual dimensions, colors and content come from the user's C5 frames:
+light `8747:15573` / `8533:25855`, dark `8701:5620` / `8701:5604`.
+The 393 × 852 source frames keep their 68 px row insets and 54 px actions when
+adapted to the workbench phone. The updated dark design uses icons without titles, the `icon/brandPrimary`
+#82aefa Recent selection color, a dark glass material and the #121212 selection pill.
+
+Checked [HIG: Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars),
+[HIG: Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+and [HIG: Toggles](https://developer.apple.com/design/human-interface-guidelines/toggles)
+on 9 December 2026 for interaction behavior. The native analogies are a floating
+tab bar, a labeled switch that applies its setting immediately, and a continuous
+glass shape transition. The user's Figma remains the visual specification.
+
+The variant switch keeps a single material surface and the same actions mounted.
+Interpolate the bar's width, position, radius and material while the icons travel
+with it. Use the shared 320 ms `iosMotion.footerMorph`; the 200 ms
+`iosMotion.control` remains the Inspector switch-thumb timing.
+CSS retargets from the current values when either interaction reverses. There is
+no automatic minimize-on-scroll behavior in the supplied frames. Scroll position,
+search draft and activity survive an appearance switch. Passive key screens use
+static endpoints, and Reduce Motion applies all geometry immediately.
+
+Apple publishes these interaction and material behaviors, not these durations,
+curves or CSS blur values. They are web-prototype tuning. The 20 px CSS backdrop
+blur and saturation of 1.6 approximate the supplied Figma glass effect. Reduced
+transparency, increased contrast, or unavailable backdrop filtering use the
+opaque semantic surface. IAB's browser toolbar and footer-free detail pages
+retain their existing behavior.
+
+Per the user's 9 December update, every app screen and keyboard hides the bottom
+Home indicator artwork by default. Keep the existing safe-area layout reserved;
+the hidden system artwork does not enter, exit or flash during navigation or a
+footer morph. The standalone component Library can explicitly opt into artwork
+when demonstrating its visibility control.
+
 ## IAB search loading
 
 The supplied Bing iOS screenshot places a thin blue line inside the bottom of

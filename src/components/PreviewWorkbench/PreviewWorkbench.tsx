@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowCounterclockwise20Regular, Settings20Regular } from "@fluentui/react-icons";
 import { PhonePreview } from "./PhonePreview";
+import { AppFooterAppearanceProvider, type AppFooterAppearance } from "../AppFooter/AppFooterAppearance";
 import { PreviewActivityProvider } from "./PreviewActivity";
 import { PreviewKeyScreens } from "./PreviewKeyScreens";
 import { PreviewLibrary } from "./PreviewLibrary";
@@ -44,6 +45,7 @@ function WorkbenchContent({
   componentGroups = [],
 }: PreviewWorkbenchProps) {
   const [appearance, setAppearance] = useState<PreviewAppearance>(defaultTheme);
+  const [footerAppearance, setFooterAppearance] = useState<AppFooterAppearance>("standard");
   const [view, setView] = useState<PreviewView>(defaultView);
   const [prototypeRevision, setPrototypeRevision] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(true);
@@ -92,6 +94,7 @@ function WorkbenchContent({
   }, [compact, settingsOpen]);
 
   return (
+    <AppFooterAppearanceProvider value={footerAppearance}>
     <ResponsiveNavigationProvider compact={compact} open={navigationOpen} id={navigationId} onClose={closeNavigation}>
     <div className={styles.root} data-product="consumer" data-theme={theme} data-view={view} style={viewportStyle}>
       {compact && <CompactWorkbenchToolbar view={view} onViewChange={changeView}
@@ -139,17 +142,20 @@ function WorkbenchContent({
       {!compact && settingsOpen && (
         <PreviewSettings
           id={settingsId} view={view} appearance={appearance}
+          footerAppearance={footerAppearance} onFooterAppearanceChange={setFooterAppearance}
           title={inspectorTitle} onResetPrototype={resetPrototype}
           focusOnMount={focusSettings} onViewChange={changeView} onAppearanceChange={setAppearance} onClose={closeSettings}
         />
       )}
       {compact && <WorkbenchSheet id={settingsId} title="Inspector" open={mobileSettingsOpen} onClose={closeMobileSettings}>
         <PreviewSettings id={`${settingsId}-content`} view={view} appearance={appearance}
+          footerAppearance={footerAppearance} onFooterAppearanceChange={setFooterAppearance}
           title={inspectorTitle} onResetPrototype={() => { resetPrototype(); closeMobileSettings(); }}
           focusOnMount={false} onViewChange={changeView} onAppearanceChange={setAppearance} onClose={closeMobileSettings}
           embedded />
       </WorkbenchSheet>}
     </div>
     </ResponsiveNavigationProvider>
+    </AppFooterAppearanceProvider>
   );
 }

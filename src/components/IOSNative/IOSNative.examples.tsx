@@ -41,7 +41,7 @@ export function IOSKeyboardOverview() {
   const [layout, setLayout] = useState<IOSKeyboardLayout>("uppercase");
   const [returnKey, setReturnKey] = useState<IOSKeyboardReturnKey>("return");
   const [suggestions, setSuggestions] = useState(true);
-  const [indicator, setIndicator] = useState(true);
+  const [indicator, setIndicator] = useState(false);
   return <PreviewConfigurator label="iOS Keyboard controls" controls={<>
     <SelectControl label="Keyboard type" value={layout} onChange={(next) => setLayout(next as IOSKeyboardLayout)}
       options={[["uppercase", "Uppercase"], ["lowercase", "Lowercase"], ["numeric", "Numbers"], ["symbols", "Symbols"], ["emoji", "Emoji"]]} />
@@ -59,7 +59,7 @@ export function IOSKeyboardOverview() {
 }
 
 export function IOSHomeIndicatorOverview() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   return <PreviewConfigurator label="iOS Home Indicator controls" controls={<>
     <SelectControl label="Indicator" value={String(visible)} onChange={(next) => setVisible(next === "true")}
       options={[["true", "Visible"], ["false", "Hidden"]]} />

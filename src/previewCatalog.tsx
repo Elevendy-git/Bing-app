@@ -1,4 +1,4 @@
-import { AppFooter, AppHeader, AppList, BingSearchBox, FeedCard, GlanceCard, GlanceCardGroup, Switcher, TabsCard } from "./components";
+import { AppFooter, AppHeader, AppList, BingSearchBox, FeedCard, FeedEventCard, GlanceCard, GlanceCardGroup, Switcher, TabsCard } from "./components";
 import { MSN_FEED_MOCK } from "./components/FeedCard/FeedCard.mocks";
 import type { PreviewComponentGroup } from "./components/PreviewWorkbench";
 import { IOSStatusBarOverview, IOSKeyboardOverview, IOSHomeIndicatorOverview } from "./components/IOSNative/IOSNative.examples";
@@ -22,7 +22,9 @@ export const previewComponentGroups: readonly PreviewComponentGroup[] = [
   {
     id: "footer", title: "Footer", category: "navigation",
     items: [
-      { id: "app-footer", title: "App Footer", keywords: ["Default"], interactive: true, content: <AppFooter /> },
+      { id: "app-footer", title: "App Footer", keywords: ["Default"], interactive: true, content: <AppFooter animated /> },
+      { id: "app-footer-glass", title: "App Footer · Liquid Glass", keywords: ["Floating", "iOS 27"], interactive: true,
+        content: <AppFooter variant="glass" animated /> },
       { id: "iab-footer", title: "IAB Footer", interactive: true,
         keywords: ["In-app browser", "Browser toolbar", "SERP", "Recent", "Selected", "Default"],
         content: <IABFooterOverview /> },
@@ -92,6 +94,7 @@ export const previewComponentGroups: readonly PreviewComponentGroup[] = [
       { id: "watch", title: "Watch", content: <FeedCard variant="watch" {...MSN_FEED_MOCK.watch} /> },
       { id: "multi", title: "Multi-cards", interactive: true, content: <FeedCard variant="multi" slides={MSN_FEED_MOCK.multi} /> },
       { id: "ad", title: "Ads card", content: <FeedCard variant="ad" {...MSN_FEED_MOCK.ad} /> },
+      { id: "event", title: "Event card", keywords: ["Calendar", "Upcoming events", "Location"], content: <FeedEventCard /> },
       { id: "loading", title: "Loading", content: <FeedCard variant="loading" /> },
     ],
   },

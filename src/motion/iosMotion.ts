@@ -22,6 +22,8 @@ export const iosMotion = {
   sheet: { type: "tween", duration: 0.42, ease: settle },
   fade: { type: "tween", duration: 0.2, ease: "easeOut" },
   control: { type: "tween", duration: 0.2, ease: settle },
+  // User-requested continuous glass morph. Web tuning, not an Apple system constant.
+  footerMorph: { type: "tween", duration: 0.32, ease: settle },
   // HIG Motion + UIKit batch updates: short feedback, coordinated layout, no bounce.
   pageFade: { type: "tween", duration: 0.16, ease: "easeOut" },
   listCollapse: { type: "tween", duration: 0.24, ease: settle },
@@ -54,8 +56,10 @@ export const iosKeyboardInteraction = { doubleTapWindowMs: 300 };
 /** Preserve the Figma dots at rest; sound extends them inside the existing 40 px slot. */
 export const iosVoiceWaveform = { barCount: 12, restHeight: 8, maxHeight: 24 } as const;
 
-/** CSS color-only transitions follow the same presets as the composed motion. */
+/** CSS transitions follow the same presets as the composed motion. */
 export const iosMotionCss = {
+  "--gnrc-motion-control": `${iosMotion.control.duration}s cubic-bezier(${settle.join(",")})`,
+  "--gnrc-motion-footer-morph": `${iosMotion.footerMorph.duration}s cubic-bezier(${settle.join(",")})`,
   "--gnrc-motion-fade": `${iosMotion.fade.duration}s ease-out`,
   "--gnrc-motion-scene": `${iosMotion.scene.duration}s cubic-bezier(${settle.join(",")})`,
 };

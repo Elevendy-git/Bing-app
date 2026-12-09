@@ -42,7 +42,9 @@ describe("Homepage MSN news", () => {
     expect(within(first).getByText("Publisher 0")).toBeVisible();
     // No unrelated default publisher mark when MSN supplies no logo.
     expect(first.querySelector('span[class*="metaGroup"] svg')).toBeNull();
-    expect(screen.getAllByRole("article")).toHaveLength(4);
+    const feed = screen.getByRole("region", { name: "Home feed" });
+    expect([...feed.children].filter(element => element.tagName === "ARTICLE")).toHaveLength(4);
+    expect(feed).toHaveAttribute("data-article-count", "8");
     fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
     expect(screen.getByRole("group", { name: "Slide 2 of 5: News 2" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "News 2" })).toBeVisible();
@@ -50,11 +52,42 @@ describe("Homepage MSN news", () => {
     expect(vi.mocked(fetch).mock.calls[0]).toEqual(["/api/msn-feed", expect.objectContaining({ credentials: "omit" })]);
   });
 
+  it("places events fourth after three news cards, counting the carousel as one", async () => {
+    render(<LiveHomepageFeed />);
+    expect(screen.queryByRole("region", { name: "Upcoming events" })).toBeNull();
+    await screen.findByRole("heading", { name: "News 0" });
+    const feed = screen.getByRole("region", { name: "Home feed" });
+    const events = screen.getByRole("region", { name: "Upcoming events" });
+    expect(feed.children[0]).toContainElement(screen.getByRole("heading", { name: "News 0" }));
+    expect(feed.children[1]).toContainElement(screen.getByRole("group", { name: "Slide 1 of 5: News 1" }));
+    expect(feed.children[2]).toContainElement(screen.getByRole("heading", { name: "News 6" }));
+    expect(feed.children[3]).toBe(events);
+    expect(feed.children[4]).toContainElement(screen.getByRole("heading", { name: "News 7" }));
+  });
+
+  it("waits for a third actual news placement before adding events to a short feed", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(response({ ...news, items: news.items.slice(0, 2), nextCursor: "page-2" }))
+      .mockResolvedValueOnce(response({ ...news, items: [news.items[2]] }));
+    render(<LiveHomepageFeed />);
+    const lead = await screen.findByRole("heading", { name: "News 0" });
+    const second = screen.getByRole("heading", { name: "News 1" });
+    expect(screen.queryByRole("region", { name: "Upcoming events" })).toBeNull();
+    await approachBottom();
+    await screen.findByRole("heading", { name: "News 2" });
+    const feed = screen.getByRole("region", { name: "Home feed" });
+    expect(feed.children[2]).toContainElement(screen.getByRole("heading", { name: "News 2" }));
+    expect(feed.children[3]).toBe(screen.getByRole("region", { name: "Upcoming events" }));
+    expect(screen.getByRole("heading", { name: "News 0" })).toBe(lead);
+    expect(screen.getByRole("heading", { name: "News 1" })).toBe(second);
+    expect(feed).toHaveAttribute("data-article-count", "3");
+  });
+
   it("shows retry after failure without silently returning design examples", async () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
     render(<LiveHomepageFeed />);
     expect(await screen.findByText("News couldn’t load")).toBeVisible();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Upcoming events" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "News 0" })).toBeVisible();
   });
@@ -82,6 +115,8 @@ describe("Homepage MSN news", () => {
     const root = { current: document.createElement("div") };
     render(<LiveHomepageFeed scrollRef={root} />);
     const original = await screen.findByRole("heading", { name: "News 0" });
+    const events = screen.getByRole("region", { name: "Upcoming events" });
+    const carousel = screen.getByRole("group", { name: "Slide 1 of 5: News 1" });
     fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
     expect(observers[0].options).toMatchObject({ root: root.current, rootMargin: "0px 0px 900px 0px" });
     await approachBottom();
@@ -89,6 +124,9 @@ describe("Homepage MSN news", () => {
     expect(screen.getByRole("heading", { name: "News 0" })).toBe(original);
     expect(screen.getAllByRole("heading", { name: "News 0" })).toHaveLength(1);
     expect(screen.getByRole("group", { name: "Slide 2 of 5: News 2" })).toBeVisible();
+    expect(screen.getByRole("group", { name: "Slide 2 of 5: News 2" })).toBe(carousel);
+    expect(screen.getAllByRole("region", { name: "Upcoming events" })).toEqual([events]);
+    expect(screen.getByRole("region", { name: "Home feed" }).children[3]).toBe(events);
     expect(screen.getByRole("region", { name: "Home feed" })).toHaveAttribute("data-article-count", "9");
     expect(vi.mocked(fetch).mock.calls[1][0]).toBe("/api/msn-feed?cursor=page-2");
     expect(screen.getByText("You’re all caught up")).toBeVisible();

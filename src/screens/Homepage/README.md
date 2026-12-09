@@ -99,8 +99,10 @@ the position stays put; feed scrolling beyond 384 remains free. Reverse input,
 new touch and navigation interrupt settling. Preset restoration does not trigger
 it, reduced motion skips the animation, and native content bounce is retained.
 
-`HomepageFeed` composes the lead story, five-position carousel, Reddit ad, four horizontal
-`FeedEventCard` components (160 × 276), and Yahoo article from the supplied node. Figma
+`HomepageFeed` composes the lead story, five-position carousel, Reddit ad, five horizontal
+`FeedEventCard` components (160 × 276), and Yahoo article from the supplied node.
+The shared `HomepageEvents` row uses C3 `3055:2123`; `LiveHomepageFeed` inserts it
+as the fourth visual placement, after three news cards (a carousel counts once). Figma
 only supplies one carousel story; all five positions currently reuse that fixture. The
 article text, including duplicated copy and the `3herror` typo, follows the source file.
 Publisher SVGs come from the original Medium and Yahoo components. Destinations for
@@ -116,8 +118,8 @@ Assets:
 - `sunny.svg`: original 20 × 20 illustration from `I5931:39299;8:31090;97228:691320`,
   centered inside its 24 × 24 slot. The connected `./weather-icon` is absent locally.
 - `feed-beach.png`: original image from `5826:54335`, displayed at 329 × 181.37.
-- `feed-technology.png`, `feed-ad.png`, `feed-forgiveness.png`, and the three
-  `event-*.png` images: original fills returned by the scrolled node's design context.
+- `feed-technology.png`, `feed-ad.png`, `feed-forgiveness.png`: original fills returned by the scrolled node's design context.
+- `../../components/FeedCard/assets/event-*.png`: the four original event images from C3 `3055:2123` / `3037:55754`; the floral image is reused by two cards.
 - `medium.svg` and `yahoo.svg`: exports of source components `3006:6826` and `3006:6848`.
 - `search-header-mask.svg`: original 393 × 138 alpha gradient from `6233:28542`,
   refreshed after the design width changed from 390 to 393.

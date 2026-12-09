@@ -69,6 +69,18 @@
 }
 
 [data-product="consumer"][data-theme="dark"] {
+  /* C5 8701:5620 / 8701:5604: dark material and icon-only destinations.
+     67% fill group: white 6% over black 60%, above the content blur. */
+  --gnrc-color-app-footer-glass-surface: linear-gradient(rgb(255 255 255 / 4.02%), rgb(255 255 255 / 4.02%)), rgb(0 0 0 / 40.2%);
+  --gnrc-color-app-footer-glass-selection: #121212;
+  --gnrc-color-app-footer-glass-icon-rest: rgb(255 255 255 / 87%);
+  --gnrc-color-app-footer-glass-icon-selected: #82aefa;
+  --gnrc-color-app-footer-glass-icon-recent-selected: #82aefa;
+  --gnrc-shadow-app-footer-glass: 0 8px 40px rgb(0 0 0 / 12%), inset 0 0 0 0.5px rgb(255 255 255 / 28%), inset 0 1px 1px rgb(255 255 255 / 16%);
+  --gnrc-color-glass-page-background: #151a28;
+  --gnrc-color-glass-field-background: rgb(71 89 151 / 25%);
+  --gnrc-color-glass-home-status: #ffffff;
+  --gnrc-color-glass-action-background: #185af2;
   --gnrc-color-menu-stroke: rgb(229 235 250 / 12%);
   --gnrc-color-menu-danger: #ffb5ae;
   --gnrc-color-avatar-person: #82aefa;
@@ -126,6 +138,16 @@
 
 @media (prefers-color-scheme: dark) {
   [data-product="consumer"]:not([data-theme]) {
+    --gnrc-color-app-footer-glass-surface: linear-gradient(rgb(255 255 255 / 4.02%), rgb(255 255 255 / 4.02%)), rgb(0 0 0 / 40.2%);
+    --gnrc-color-app-footer-glass-selection: #121212;
+    --gnrc-color-app-footer-glass-icon-rest: rgb(255 255 255 / 87%);
+    --gnrc-color-app-footer-glass-icon-selected: #82aefa;
+    --gnrc-color-app-footer-glass-icon-recent-selected: #82aefa;
+    --gnrc-shadow-app-footer-glass: 0 8px 40px rgb(0 0 0 / 12%), inset 0 0 0 0.5px rgb(255 255 255 / 28%), inset 0 1px 1px rgb(255 255 255 / 16%);
+    --gnrc-color-glass-page-background: #151a28;
+    --gnrc-color-glass-field-background: rgb(71 89 151 / 25%);
+    --gnrc-color-glass-home-status: #ffffff;
+    --gnrc-color-glass-action-background: #185af2;
     --gnrc-color-avatar-person: #82aefa;
     --gnrc-color-avatar-initials-large: var(--gnrc-color-foreground-neutral-primary);
     --gnrc-color-homepage-feed-background: #1f2431;

@@ -1,3 +1,5 @@
-.root { position: absolute; inset: auto 0 0; z-index: 3; background: var(--gnrc-color-app-footer-surface); }
+.root { position: absolute; inset: auto 0 0; z-index: 3; height: calc(52px + var(--gnrc-ios-safe-bottom)); background: var(--gnrc-color-app-footer-surface); pointer-events: none; }
+.root[data-footer-appearance="glass"] { height: calc(61px + var(--gnrc-ios-safe-bottom)); background: transparent; }
+.root[data-live-motion] { transition: height var(--gnrc-motion-footer-morph), background-color var(--gnrc-motion-footer-morph); }
 .footer { width: 100%; }
-.safeArea { height: var(--gnrc-ios-safe-bottom); }
+@media (prefers-reduced-motion: reduce) { .root[data-live-motion] { transition: none; } }

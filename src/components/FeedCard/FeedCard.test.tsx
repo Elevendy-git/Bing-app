@@ -157,6 +157,21 @@ describe("FeedCard", () => {
     expect(screen.getByRole("button", { name: "Open sponsored story" })).toBeInTheDocument();
   });
 
+  it("keeps only the Ad badge when a sponsored publisher supplies a logo", () => {
+    const publisherLogoSrc = "https://example.com/pop-mart-logo.png";
+    const { container, rerender } = render(<FeedCard variant="ad" publisher="POP MART"
+      publisherLogoSrc={publisherLogoSrc} elapsedTime="2h" />);
+
+    expect(screen.getByText("Ad")).toBeInTheDocument();
+    expect(screen.getByText("POP MART")).toBeInTheDocument();
+    expect(screen.getByText("2h")).toBeInTheDocument();
+    expect(container.querySelector(`img[src="${publisherLogoSrc}"]`)).toBeNull();
+
+    rerender(<FeedCard publisher="POP MART" publisherLogoSrc={publisherLogoSrc} />);
+    expect(screen.queryByText("Ad")).not.toBeInTheDocument();
+    expect(container.querySelector(`img[src="${publisherLogoSrc}"]`)).toBeInTheDocument();
+  });
+
   it("opens options for the active slide's publisher or explicit topic", () => {
     const onMoreOptions = vi.fn();
     const topic = { kind: "topic", name: "FIFA World Cup" } as const;

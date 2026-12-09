@@ -54,6 +54,18 @@
   --gnrc-color-app-footer-divider: var(--gnrc-color-stroke-divider-on-outline);
   --gnrc-color-app-footer-icon-rest: var(--gnrc-color-foreground-neutral-primary);
   --gnrc-color-app-footer-icon-selected: #0c59f2;
+  /* C5 supplied floating footer; its material is independent of the solid bar. */
+  --gnrc-color-app-footer-glass-surface: rgb(255 255 255 / 80%);
+  --gnrc-color-app-footer-glass-selection: #ededed;
+  --gnrc-color-app-footer-glass-icon-rest: #272320;
+  --gnrc-color-app-footer-glass-icon-selected: #0c59f2;
+  --gnrc-color-app-footer-glass-icon-recent-selected: #0c59f2;
+  --gnrc-shadow-app-footer-glass: 0 8px 40px rgb(0 0 0 / 12%), inset 0 0 0 1px rgb(255 255 255 / 55%), inset 0 -1px 2px rgb(255 255 255 / 30%);
+  --gnrc-color-glass-page-background: #f1f4f8;
+  --gnrc-color-glass-field-background: rgb(0 0 0 / 5%);
+  --gnrc-color-glass-home-status: #000000;
+  --gnrc-color-glass-action-background: #0c4df2;
+  --gnrc-color-new-tab-action: var(--gnrc-color-app-list-section-action);
 
   --gnrc-color-app-list-surface: var(--gnrc-color-surface-neutral-nearer);
   --gnrc-color-app-list-foreground-primary: var(--gnrc-color-foreground-neutral-primary);

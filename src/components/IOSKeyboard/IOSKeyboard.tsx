@@ -38,7 +38,7 @@ export interface IOSKeyboardProps {
   onReturn?: () => void;
   onSelectSuggestion?: (value: string) => void;
   onDictation?: (transcript: string) => void;
-  /** Screens keep one stationary indicator above the sliding keyboard. */
+  /** Optional Library artwork; hidden by default without changing keyboard safe-area geometry. */
   showHomeIndicator?: boolean;
 }
 
@@ -49,7 +49,7 @@ function Artwork({ light, dark }: { light: string; dark: string }) {
 /** Interactive web keyboard using iOS artwork; callback-free Library specimens stay passive. */
 export function IOSKeyboard({ appearance = "auto", layout = "uppercase", returnKey = "return", showSuggestions = true,
   suggestions, value, active = true,
-  onType, onDelete, onReturn, onSelectSuggestion, onDictation, showHomeIndicator = true }: IOSKeyboardProps) {
+  onType, onDelete, onReturn, onSelectSuggestion, onDictation, showHomeIndicator = false }: IOSKeyboardProps) {
   type Surface = "letters" | "numeric" | "symbols" | "emoji";
   type Shift = "auto" | "off" | "once" | "locked";
   const interactive = Boolean(onType);
@@ -140,6 +140,6 @@ export function IOSKeyboard({ appearance = "auto", layout = "uppercase", returnK
         aria-pressed={dictation.listening} onClick={dictation.toggle}><Artwork light={assets.dictation} dark={assets.dictationDark} /></button>
         : <span className={styles.utilityKey} aria-hidden="true"><Artwork light={assets.dictation} dark={assets.dictationDark} /></span>}
     </div>
-    {showHomeIndicator && <IOSHomeIndicator placement="overlay" />}
+    {showHomeIndicator && <IOSHomeIndicator visible placement="overlay" />}
   </div>;
 }

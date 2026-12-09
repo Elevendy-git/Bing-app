@@ -2,6 +2,8 @@ import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } fr
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import { Avatar, BingSearchBox, GlanceCardGroup, IOSStatusBar, Toast, type AppFooterProps, type AvatarProps } from "../../components";
 import { ScreenFooter } from "../ScreenFooter";
+import { useAppFooterAppearance } from "../../components/AppFooter/AppFooterAppearance";
+import { appFooterLayout } from "../../components/AppFooter/appFooterLayout";
 import type { GlanceCardItem } from "../../components/GlanceCard";
 import type { FeedArticleOpenHandler } from "../../components/FeedCard";
 import { HomepageFeed } from "./HomepageFeed";
@@ -70,6 +72,7 @@ export interface HomepageProps {
 
 /** Homepage shares one persistent input above the scrolling content and its fade mask. */
 export function Homepage({ timeSource = "fixed", feedSource = "preview", interactiveFeed = false, initialFeedOverlay, initialState = "top", privateMode = false, onNavigate, onOpenSearch, onVoiceSearch, onOpenProfile, onViewRewards, onOpenArticle, profileAvatar, searchConcealed = false, scrollSnapEnabled = true }: HomepageProps) {
+  const footerAppearance = useAppFooterAppearance();
   const feedActions = useFeedFollow(initialFeedOverlay);
   const reducedMotion = useReducedMotion();
   const toastMotion = interactiveFeed && !reducedMotion ? iosMotion.toast : iosMotion.instant;
@@ -161,7 +164,8 @@ export function Homepage({ timeSource = "fixed", feedSource = "preview", interac
 
   return (
     <main ref={rootRef} className={`${styles.root} ${isScrolled ? styles.scrolled : ""}`} aria-label="Bing homepage"
-      style={{ ...iosMotionCss, "--gnrc-homepage-hero-height": `${geometry.searchTravel}px`,
+      data-footer-appearance={footerAppearance}
+      style={{ ...iosMotionCss, ...appFooterLayout(footerAppearance), "--gnrc-homepage-hero-height": `${geometry.searchTravel}px`,
         "--gnrc-homepage-glance-gap": `${geometry.glanceGap}px` } as CSSProperties}
       data-live-motion={!reducedMotion && Boolean(onNavigate) || undefined}
       data-compact-hero={geometry.searchTravel < 72 || undefined}>
@@ -191,7 +195,7 @@ export function Homepage({ timeSource = "fixed", feedSource = "preview", interac
             onMoreOptions={interactiveFeed ? feedActions.openMenu : undefined} />
             : <HomepageFeed onMoreOptions={interactiveFeed ? feedActions.openMenu : undefined} />}
         </div>
-        <ScreenFooter selectedTab={onNavigate ? "home" : undefined} onSelectedTabChange={destination => {
+        <ScreenFooter animated={Boolean(onNavigate)} selectedTab={onNavigate ? "home" : undefined} onSelectedTabChange={destination => {
           if (destination === "home") scrollToTop();
           onNavigate?.(destination);
         }}

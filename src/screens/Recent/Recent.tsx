@@ -4,9 +4,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CollapsingContent, MotionPresence } from "../../motion/MotionPresence";
 import { iosMotion } from "../../motion/iosMotion";
 import { IABFooter, AppList, AppListCard, AppSearchBox, HistoryMenu, IOSHomeIndicator, IOSKeyboard, IOSStatusBar, TabsCard, type AppFooterProps } from "../../components";
-import { IOS_METRICS } from "../../components/IOSNative/iosMetrics";
 import { usePrototypeKeyboard } from "../../components/IOSNative/KeyboardEnvironment";
 import { ScreenFooter } from "../ScreenFooter";
+import { useAppFooterAppearance } from "../../components/AppFooter/AppFooterAppearance";
+import { appFooterHeight, appFooterLayout } from "../../components/AppFooter/appFooterLayout";
 import { NewTabButton } from "../NewTabButton";
 import { RECENT_BOOKMARKS, RECENT_CONVERSATIONS, RECENT_SITES, RECENT_TABS } from "./Recent.data";
 import type { RecentEntry, RecentTab } from "../activity/types";
@@ -68,6 +69,12 @@ export function Recent({ active = true, initialQuery = "", searchResetKey = 0, i
   historyEntries = RECENT_SITES, onViewHistory, onOpenHistorySearch, onOpenHistoryPage, onDeleteHistory, conversationEntries = RECENT_CONVERSATIONS,
   bookmarkEntries = RECENT_BOOKMARKS, searchableBookmarks = bookmarkEntries, onViewBookmarks }: RecentProps) {
   const reducedMotion = useReducedMotion();
+  const footerAppearance = useAppFooterAppearance();
+  const appFooterAppearance = footerVariant === "app" ? footerAppearance : "standard";
+  const glassFooter = appFooterAppearance === "glass";
+  const previousFooterAppearance = useRef(appFooterAppearance);
+  const footerAppearanceChanged = previousFooterAppearance.current !== appFooterAppearance;
+  useLayoutEffect(() => { previousFooterAppearance.current = appFooterAppearance; }, [appFooterAppearance]);
   const root = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -92,7 +99,10 @@ export function Recent({ active = true, initialQuery = "", searchResetKey = 0, i
   const keyboardVisible = searchInteractive && active && focused;
   const { nativeKeyboard, keyboardHeight } = usePrototypeKeyboard();
   const keyboardMotion = searchInteractive && !reducedMotion ? iosMotion.keyboard : iosMotion.instant;
-  const footerHeight = 52 + IOS_METRICS.bottomSafeArea;
+  const layoutMotion = footerAppearanceChanged && !keyboardVisible
+    ? interactive && !reducedMotion ? iosMotion.footerMorph : iosMotion.instant
+    : keyboardMotion;
+  const footerHeight = appFooterHeight(appFooterAppearance);
   const animate = interactive && !searching && !reducedMotion;
   const suggestions = useSearchSuggestions(query, searchInteractive, active);
   // Live sources reflect real query visits; the supplied passive frames retain
@@ -151,7 +161,8 @@ export function Recent({ active = true, initialQuery = "", searchResetKey = 0, i
   };
   return (
     <motion.main ref={root} className={styles.root} aria-label="Recent page" data-keyboard-visible={keyboardVisible} data-private-mode={privateMode}
-      initial={false} animate={{ paddingBottom: keyboardVisible ? keyboardHeight : footerHeight }} transition={keyboardMotion}>
+      data-footer-appearance={appFooterAppearance} style={appFooterLayout(appFooterAppearance)}
+      initial={false} animate={{ paddingBottom: keyboardVisible ? keyboardHeight : glassFooter ? 0 : footerHeight }} transition={layoutMotion}>
       <header className={styles.header} {...(historyOverlay.presented ? { inert: "" } : {})}>
         <IOSStatusBar timeSource={timeSource} className={styles.statusBar} tone={privateMode ? "light" : "inherit"} />
         {!privateMode && <div className={styles.searchRegion}>
@@ -172,7 +183,7 @@ export function Recent({ active = true, initialQuery = "", searchResetKey = 0, i
       </section> : <motion.div ref={scrollRef} id={resultsId} className={[styles.scrollContent, isEmpty && styles.emptyContent].filter(Boolean).join(" ")}
         role="region" aria-label="Recent content" tabIndex={0}
         {...(historyOverlay.presented ? { inert: "" } : {})}
-        initial={false} animate={{ paddingBottom: isEmpty ? 0 : keyboardVisible ? 20 : 96 }} transition={keyboardMotion}
+        initial={false} animate={{ paddingBottom: isEmpty ? 0 : keyboardVisible ? 20 : 96 + (glassFooter ? footerHeight : 0) }} transition={layoutMotion}
         {...scrollHandlers}>
         <AnimatePresence key={searching ? "search" : "browse"} initial={false}>
         {isEmpty && <ActivityEmptyState key="empty" kind="recent" animated={animate} />}

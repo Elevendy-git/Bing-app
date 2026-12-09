@@ -1,4 +1,5 @@
 .root {
+  --gnrc-screen-footer-height: calc(52px + var(--gnrc-ios-safe-bottom));
   --gnrc-color-app-footer-icon-selected: var(--gnrc-color-app-list-section-action);
   position: relative;
   display: flex;
@@ -12,6 +13,13 @@
   font-family: var(--gnrc-font-family-functional);
 }
 .root, .root * { box-sizing: border-box; }
+.root[data-footer-appearance="glass"] {
+  --gnrc-new-tab-footer-height: 44px;
+  --gnrc-color-homepage-feed-background: var(--gnrc-color-glass-page-background);
+  --gnrc-color-app-search-background: var(--gnrc-color-glass-field-background);
+  --gnrc-color-new-tab-action: var(--gnrc-color-glass-action-background);
+  --gnrc-color-tabs-card-selected: var(--gnrc-color-glass-action-background);
+}
 .browserFooter { position: absolute; inset: auto 0 0; z-index: 3; background: var(--gnrc-color-app-footer-surface); }
 .footerSafeArea { height: var(--gnrc-ios-safe-bottom); }
 /* A device keyboard has no simulated surface to cover the retained navigation. */
@@ -21,7 +29,7 @@
 .header { flex: none; background: inherit; }
 .root[data-private-mode="true"] { background: var(--gnrc-color-search-private-background); }
 /* C2 970:27118 / 970:27787: center above the footer, keeping the designed 24 px inset. */
-.privateState { position: absolute; inset: 0 0 calc(52px + var(--gnrc-ios-safe-bottom)); display: flex; padding: 24px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.privateState { position: absolute; inset: 0 0 var(--gnrc-screen-footer-height); display: flex; padding: 24px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
 .privateState img { display: block; flex: none; }
 .privateState p { width: 100%; margin: 0; color: var(--gnrc-color-app-list-foreground-secondary); font-size: 16px; font-weight: 450; line-height: 22px; font-variation-settings: "opsz" 10.5; }
 .learnMore { text-decoration: underline; text-underline-position: from-font; }

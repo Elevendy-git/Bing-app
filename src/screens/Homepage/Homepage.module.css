@@ -1,4 +1,5 @@
 .root {
+  --gnrc-screen-footer-height: calc(52px + var(--gnrc-ios-safe-bottom));
   --gnrc-homepage-hero-height: 332px;
   --gnrc-homepage-glance-gap: 63px;
   --gnrc-color-homepage-sky: #d4ebff;
@@ -27,7 +28,7 @@
 }
 
 .scene { position: absolute; inset: 0; }
-.feedToast { position: absolute; z-index: 9; inset: auto var(--gnrc-layout-toast-inset) calc(52px + var(--gnrc-ios-safe-bottom) + 16px); pointer-events: none; }
+.feedToast { position: absolute; z-index: 9; inset: auto var(--gnrc-layout-toast-inset) calc(var(--gnrc-screen-footer-height) + 16px); pointer-events: none; }
 .toastCard { pointer-events: auto; }
 .root:not([data-live-motion]) .wallpaper,
 .root:not([data-live-motion]) .statusBar,
@@ -70,7 +71,7 @@
 
 .scrollContent {
   position: absolute;
-  inset: var(--gnrc-ios-status-height) 0 calc(52px + var(--gnrc-ios-safe-bottom));
+  inset: var(--gnrc-ios-status-height) 0 var(--gnrc-screen-footer-height);
   overflow-x: hidden;
   overflow-y: auto;
   /* Card variants change at the dock boundary; never let scroll anchoring
@@ -81,6 +82,15 @@
   scroll-padding-top: 76px;
   scrollbar-width: none;
 }
+
+.root[data-footer-appearance="glass"] .scrollContent {
+  bottom: 0;
+  padding-bottom: var(--gnrc-screen-footer-height);
+  scroll-padding-bottom: var(--gnrc-screen-footer-height);
+}
+.root[data-footer-appearance="glass"] { --gnrc-color-homepage-feed-background: var(--gnrc-color-glass-page-background); }
+.root[data-footer-appearance="glass"] .statusBar { color: var(--gnrc-color-glass-home-status); }
+.root[data-live-motion] .scrollContent { transition: bottom var(--gnrc-motion-footer-morph), padding-bottom var(--gnrc-motion-footer-morph); }
 
 .scrollContent::-webkit-scrollbar { display: none; }
 .scrollContent:focus-visible { outline: 2px solid var(--gnrc-color-app-list-accent); outline-offset: -2px; }
@@ -198,5 +208,5 @@
 .events:focus-visible { outline: 2px solid var(--gnrc-color-app-list-accent); outline-offset: -2px; border-radius: var(--gnrc-border-radius-card-body); }
 
 @media (prefers-reduced-motion: reduce) {
-  .wallpaper, .statusBar, .searchSlot, .searchBox, .searchBackdrop { transition: none; }
+  .wallpaper, .statusBar, .searchSlot, .searchBox, .searchBackdrop, .root[data-live-motion] .scrollContent { transition: none; }
 }

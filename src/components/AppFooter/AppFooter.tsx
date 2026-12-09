@@ -1,5 +1,7 @@
-import { Home24Filled, Home24Regular } from "@fluentui/react-icons";
-import { useState } from "react";
+import { Home24Filled, Home24Regular, Home28Filled, Home28Regular } from "@fluentui/react-icons";
+import { useState, type CSSProperties } from "react";
+import type { AppFooterAppearance } from "./AppFooterAppearance";
+import { iosMotionCss } from "../../motion/iosMotion";
 import { APP_FOOTER_COPILOT_ICON } from "./AppFooter.assets";
 import styles from "./AppFooter.module.css";
 
@@ -15,9 +17,14 @@ export interface FooterTabProps {
   label?: string;
   /** Called when the destination is chosen. */
   onSelect?: (destination: SelectableFooterDestination) => void;
+  homeIconSize?: 24 | 28;
 }
 
 export interface AppFooterProps {
+  /** Existing full-width bar or the C5 floating glass capsule. */
+  variant?: AppFooterAppearance;
+  /** Opt into interruptible transitions; passive screen specimens stay static. */
+  animated?: boolean;
   /** Width belongs to the embedding screen. */
   className?: string;
   /** Controlled selected destination. */
@@ -88,20 +95,22 @@ export function CollectionsEmptyIcon({ selected }: { selected: boolean }) {
 function DestinationIcon({
   destination,
   selected,
-}: Pick<FooterTabProps, "destination" | "selected">) {
+  homeIconSize = 24,
+}: Pick<FooterTabProps, "destination" | "selected" | "homeIconSize">) {
   if (destination === "copilot") return <CopilotIcon />;
   if (destination === "collections") {
     return <CollectionsEmptyIcon selected={selected ?? false} />;
   }
-  return selected ? (
-    <Home24Filled data-icon-variant="filled" />
-  ) : (
-    <Home24Regular data-icon-variant="regular" />
-  );
+  return <span className={styles.homeIcon} data-home-size={homeIconSize} aria-hidden="true">
+    {selected ? <Home24Filled className={styles.standardHome} data-icon-variant="filled" />
+      : <Home24Regular className={styles.standardHome} data-icon-variant="regular" />}
+    {selected ? <Home28Filled className={styles.glassHome} data-icon-variant="filled" />
+      : <Home28Regular className={styles.glassHome} data-icon-variant="regular" />}
+  </span>;
 }
 
 /** Footer action. Copilot is fixed at 78 px; edge destinations fill their row. */
-export function FooterTab({ destination, selected = false, onSelect, label }: FooterTabProps) {
+export function FooterTab({ destination, selected = false, onSelect, label, homeIconSize }: FooterTabProps) {
   if (destination === "copilot") {
     return (
       <span
@@ -126,7 +135,7 @@ export function FooterTab({ destination, selected = false, onSelect, label }: Fo
       data-state={selected ? "selected" : "rest"}
       onClick={() => onSelect?.(destination)}
     >
-      <DestinationIcon destination={destination} selected={selected} />
+      <DestinationIcon destination={destination} selected={selected} homeIconSize={homeIconSize} />
     </button>
   );
 }
@@ -136,6 +145,8 @@ export function FooterTab({ destination, selected = false, onSelect, label }: Fo
  * It is uncontrolled by default and can also be driven through selectedTab.
  */
 export function AppFooter({
+  variant = "standard",
+  animated,
   selectedTab,
   defaultSelectedTab = "home",
   onSelectedTabChange,
@@ -146,6 +157,7 @@ export function AppFooter({
   const [internalSelectedTab, setInternalSelectedTab] =
     useState<SelectableFooterDestination>(defaultSelectedTab);
   const currentTab = selectedTab ?? internalSelectedTab;
+  const liveMotion = animated ?? Boolean(onSelectedTabChange);
 
   const selectTab = (destination: SelectableFooterDestination) => {
     if (selectedTab === undefined) setInternalSelectedTab(destination);
@@ -153,14 +165,19 @@ export function AppFooter({
   };
 
   return (
-    <footer className={[styles.root, className].filter(Boolean).join(" ")} aria-label={navigationLabel}>
+    <footer className={[styles.root, variant === "glass" && styles.glass, className].filter(Boolean).join(" ")}
+      aria-label={navigationLabel} data-footer-appearance={variant} data-selected-tab={currentTab}
+      data-live-motion={liveMotion || undefined} style={iosMotionCss as CSSProperties}>
+      <span className={styles.material} aria-hidden="true" />
       <nav className={styles.actions} aria-label={navigationLabel}>
+        <span className={styles.selection} aria-hidden="true" />
         {(["home", "copilot", "collections"] as const).map((destination) => (
           <FooterTab
             destination={destination}
             label={labels?.[destination]}
             selected={currentTab === destination}
             onSelect={selectTab}
+            homeIconSize={variant === "glass" ? 28 : 24}
             key={destination}
           />
         ))}

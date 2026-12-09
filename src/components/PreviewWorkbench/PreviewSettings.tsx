@@ -10,6 +10,8 @@ import {
 import styles from "./PreviewWorkbench.module.css";
 import { PREVIEW_DEVICE } from "./previewDevice";
 import { PreviewViewSwitcher } from "./PreviewViewSwitcher";
+import { Switcher } from "../Switcher";
+import type { AppFooterAppearance } from "../AppFooter/AppFooterAppearance";
 
 const APPEARANCE_ICONS = {
   system: Desktop20Regular,
@@ -21,18 +23,20 @@ interface PreviewSettingsProps {
   id: string;
   view: PreviewView;
   appearance: PreviewAppearance;
+  footerAppearance: AppFooterAppearance;
   title: string;
   focusOnMount: boolean;
   onViewChange: (view: PreviewView) => void;
   onAppearanceChange: (appearance: PreviewAppearance) => void;
+  onFooterAppearanceChange: (appearance: AppFooterAppearance) => void;
   onClose: () => void;
   onResetPrototype: () => void;
   embedded?: boolean;
 }
 
 export function PreviewSettings({
-  id, view, appearance, title, focusOnMount,
-  onViewChange, onAppearanceChange, onClose, onResetPrototype, embedded = false,
+  id, view, appearance, footerAppearance, title, focusOnMount,
+  onViewChange, onAppearanceChange, onFooterAppearanceChange, onClose, onResetPrototype, embedded = false,
 }: PreviewSettingsProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -91,6 +95,12 @@ export function PreviewSettings({
             })}
           </div>
         </div>
+        {view !== "library" && <div className={styles.footerAppearanceRow}>
+          <span className={styles.footerAppearanceLabel}>Liquid Glass</span>
+          <Switcher className={styles.footerAppearanceSwitch} label="Liquid Glass"
+            selected={footerAppearance === "glass"}
+            onSelectedChange={selected => onFooterAppearanceChange(selected ? "glass" : "standard")} />
+        </div>}
         {embedded && view === "prototype" && <button type="button" className={styles.compactReset} onClick={onResetPrototype}>
           <ArrowCounterclockwise20Regular aria-hidden="true" /> Reset prototype
         </button>}

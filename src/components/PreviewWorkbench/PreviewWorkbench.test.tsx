@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { PreviewWorkbench } from "./PreviewWorkbench";
 import { usePublishPreviewPrototypeNavigation, type PreviewPrototypePage } from "./PreviewPrototypeNavigation";
 import { previewComponentGroups } from "../../previewCatalog";
+import { useAppFooterAppearance } from "../AppFooter/AppFooterAppearance";
 
 // JSDOM does not implement native dialogs. Browser QA covers modal focus containment.
 const dialogMethods = Object.getOwnPropertyDescriptors(HTMLDialogElement.prototype);
@@ -31,6 +32,10 @@ function renderWorkbench() {
       <input aria-label="Prototype draft" />
     </PreviewWorkbench>,
   );
+}
+
+function FooterAppearanceProbe({ label = "Prototype footer style" }: { label?: string }) {
+  return <output aria-label={label}>{useAppFooterAppearance()}</output>;
 }
 
 function mockWorkbenchMedia(compact = false) {
@@ -84,6 +89,47 @@ function openNavigation() {
 }
 
 describe("PreviewWorkbench", () => {
+  it("shares the footer appearance with key screens without resetting the running prototype", () => {
+    render(<PreviewWorkbench title="Homepage" screens={[
+      { id: "footer", title: "Footer screen", content: <FooterAppearanceProbe label="Key screen footer style" /> },
+    ]}>
+      <FooterAppearanceProbe />
+      <input aria-label="Prototype draft" />
+    </PreviewWorkbench>);
+    const draft = screen.getByLabelText("Prototype draft");
+    fireEvent.change(draft, { target: { value: "retain this draft" } });
+    const toggle = screen.getByRole("switch", { name: "Liquid Glass" });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByLabelText("Prototype footer style")).toHaveTextContent("standard");
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(screen.getByLabelText("Prototype footer style")).toHaveTextContent("glass");
+    expect(screen.getByLabelText("Prototype draft")).toBe(draft);
+    expect(draft).toHaveValue("retain this draft");
+    fireEvent.click(screen.getByRole("button", { name: "Key screens" }));
+    expect(screen.getByLabelText("Key screen footer style")).toHaveTextContent("glass");
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Key screen footer style")).toHaveTextContent("standard");
+    fireEvent.click(screen.getByRole("button", { name: "Prototype" }));
+    expect(screen.getByLabelText("Prototype draft")).toBe(draft);
+    expect(draft).toHaveValue("retain this draft");
+  });
+
+  it("keeps the footer appearance when the Inspector changes to its compact sheet", () => {
+    const media = mockWorkbenchMedia();
+    render(<PreviewWorkbench title="Homepage"><FooterAppearanceProbe /></PreviewWorkbench>);
+    fireEvent.click(screen.getByRole("switch", { name: "Liquid Glass" }));
+    media.setCompact(true);
+    fireEvent.click(screen.getByLabelText("Open inspector"));
+    const inspector = screen.getByRole("dialog", { name: "Inspector" });
+    const toggle = within(inspector).getByRole("switch", { name: "Liquid Glass" });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    expect(screen.getByLabelText("Prototype footer style")).toHaveTextContent("standard");
+    media.setCompact(false);
+    expect(screen.getByRole("switch", { name: "Liquid Glass" })).not.toBeChecked();
+  });
+
   it("resets only Prototype content and keeps Reset out of Key screens and Library", () => {
     renderWorkbench();
     fireEvent.change(screen.getByLabelText("Prototype draft"), { target: { value: "unsaved" } });

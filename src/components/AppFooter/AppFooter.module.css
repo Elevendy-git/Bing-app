@@ -1,76 +1,151 @@
-/* Figma footer actions 849:24365 and icon states 3070:38766–38812. */
+/* Standard Figma 849:24365; floating capsule C5 8747:15573 / 8533:25855. */
 .root,
-.root * {
-  box-sizing: border-box;
-}
+.root * { box-sizing: border-box; }
 
 .root {
-  display: flex;
+  position: relative;
   width: 390px;
   height: 52px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  pointer-events: none;
+}
+
+/* One retained material and row morph together instead of replacing two bars. */
+.material {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 52px;
   overflow: hidden;
   border-top: 0.5px solid var(--gnrc-color-app-footer-divider);
-  background: var(--gnrc-color-app-footer-surface);
+  border-radius: 0;
+  background-color: var(--gnrc-color-app-footer-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(0px) saturate(1);
+  backdrop-filter: blur(0px) saturate(1);
+  pointer-events: none;
+}
+.material::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gnrc-color-app-footer-glass-surface, color-mix(in srgb, var(--gnrc-color-app-footer-surface) 80%, transparent));
+  opacity: 0;
+  content: "";
 }
 
 .actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
-  width: 100%;
   height: 52px;
-  flex: 0 0 52px;
+  padding-inline: 0;
   align-items: center;
   justify-content: center;
+  pointer-events: auto;
 }
 
 .tab {
+  position: relative;
+  z-index: 1;
   display: flex;
   width: auto;
+  min-width: 0;
   height: 54px;
   margin: 0;
   padding: 0;
-  min-width: 0;
-  flex: 1 1 0;
+  flex: 1 1 0px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--gnrc-spacing-component-base-050);
+  gap: 0;
   border: 0;
+  border-radius: 100px;
   outline: 0;
   background: transparent;
   color: var(--gnrc-color-app-footer-icon-rest);
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.tab[data-destination="copilot"] {
-  width: 78px;
-  flex: 0 0 78px;
-}
-
-.staticTab {
-  cursor: default;
-  pointer-events: none;
-  user-select: none;
-}
-
-.selected {
-  color: var(--gnrc-color-app-footer-icon-selected);
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--gnrc-color-app-footer-icon-selected);
-  outline-offset: -4px;
-}
-
+.tab[data-destination="copilot"] { width: 78px; flex: 0 0 78px; }
+.staticTab { cursor: default; pointer-events: none; user-select: none; }
+.selected { color: var(--gnrc-color-app-footer-icon-selected); }
+.tab:focus-visible { outline: 2px solid var(--gnrc-color-app-footer-icon-selected); outline-offset: -4px; }
 .tab > svg,
-.icon {
-  display: block;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  object-fit: contain;
+.icon { display: block; width: 24px; height: 24px; flex: 0 0 24px; object-fit: contain; }
+
+/* Keep both supplied Home geometries mounted while their sizes crossfade. */
+.homeIcon { position: relative; display: block; width: 24px; height: 24px; flex: 0 0 24px; }
+.homeIcon > svg { position: absolute; top: 50%; left: 50%; display: block; transform: translate(-50%, -50%); }
+.standardHome { width: 24px; height: 24px; opacity: 1; }
+.glassHome { width: 28px; height: 28px; opacity: 0; }
+.homeIcon[data-home-size="28"] { width: 28px; height: 28px; flex-basis: 28px; }
+.homeIcon[data-home-size="28"] .standardHome { opacity: 0; }
+.homeIcon[data-home-size="28"] .glassHome { opacity: 1; }
+
+.selection {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 0;
+  width: calc((100% - 78px) / 2);
+  border-radius: 100px;
+  background: var(--gnrc-color-app-footer-glass-selection, color-mix(in srgb, var(--gnrc-color-app-footer-icon-rest) 9%, transparent));
+  opacity: 0;
+  pointer-events: none;
+}
+.root[data-selected-tab="collections"] .selection { left: calc((100% + 78px) / 2); }
+
+/* 393px reference: 68px row insets, 54px actions and a 4px material rim. */
+.glass { height: calc(61px + var(--gnrc-ios-safe-bottom)); }
+.glass .material {
+  top: 12px;
+  right: 64px;
+  left: 64px;
+  height: 62px;
+  border-top-color: transparent;
+  border-radius: 296px;
+  background-color: transparent;
+  box-shadow: var(--gnrc-shadow-app-footer-glass, 0 8px 40px rgb(0 0 0 / 12%), inset 0 0 0 1px rgb(255 255 255 / 55%), inset 0 -1px 2px rgb(255 255 255 / 30%));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+.glass .material::before { opacity: 1; }
+.glass .actions { top: 16px; right: 68px; left: 68px; height: 54px; padding-inline: 2px; }
+.glass .tab { padding: 6px 8px 7px; color: var(--gnrc-color-app-footer-glass-icon-rest, var(--gnrc-color-app-footer-icon-rest)); }
+.glass .selected { color: var(--gnrc-color-app-footer-glass-icon-selected, var(--gnrc-color-app-footer-icon-selected)); }
+.glass .selected[data-destination="collections"] { color: var(--gnrc-color-app-footer-glass-icon-recent-selected); }
+.glass .tab[data-destination="copilot"] { width: 0px; flex: 1 1 0px; }
+.glass .tab:not(:last-child) { margin-right: -8px; }
+.glass .selection { top: 0; bottom: 0; width: calc((100% + 12px) / 3 + 4.33px); opacity: 1; }
+.glass[data-selected-tab="collections"] .selection { left: calc(2 * ((100% + 12px) / 3 - 8px)); }
+
+.root[data-live-motion] { transition: height var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .material {
+  transition: top var(--gnrc-motion-footer-morph), left var(--gnrc-motion-footer-morph), right var(--gnrc-motion-footer-morph),
+    height var(--gnrc-motion-footer-morph), border-radius var(--gnrc-motion-footer-morph), border-color var(--gnrc-motion-footer-morph),
+    background-color var(--gnrc-motion-footer-morph), box-shadow var(--gnrc-motion-footer-morph), backdrop-filter var(--gnrc-motion-footer-morph),
+    -webkit-backdrop-filter var(--gnrc-motion-footer-morph);
+}
+.root[data-live-motion] .material::before { transition: opacity var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .actions { transition: top var(--gnrc-motion-footer-morph), left var(--gnrc-motion-footer-morph), right var(--gnrc-motion-footer-morph), height var(--gnrc-motion-footer-morph), padding var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .tab { transition: flex-grow var(--gnrc-motion-footer-morph), flex-shrink var(--gnrc-motion-footer-morph), flex-basis var(--gnrc-motion-footer-morph), width var(--gnrc-motion-footer-morph), margin var(--gnrc-motion-footer-morph), padding var(--gnrc-motion-footer-morph), color var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .homeIcon { transition: width var(--gnrc-motion-footer-morph), height var(--gnrc-motion-footer-morph), flex-basis var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .homeIcon > svg { transition: opacity var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .selection { transition: top var(--gnrc-motion-footer-morph), bottom var(--gnrc-motion-footer-morph), left var(--gnrc-motion-footer-morph), width var(--gnrc-motion-footer-morph), opacity var(--gnrc-motion-footer-morph); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass .material { background-color: var(--gnrc-color-app-footer-surface); }
+  .glass .material::before { opacity: 0; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass .material { background-color: var(--gnrc-color-app-footer-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass .material::before { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root[data-live-motion], .root[data-live-motion] *, .root[data-live-motion] *::before { transition: none; }
 }

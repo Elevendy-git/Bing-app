@@ -268,14 +268,13 @@ function CardBody({
     <div className={styles.body}>
       <div className={styles.metaRow}>
         <span className={styles.metaGroup}>
-          {variant === "ad" ? <span className={styles.adBadge}>Ad</span> : null}
-          {publisherLogoSrc === null ? null : publisherLogoSrc ? (
+          {variant === "ad" ? <span className={styles.adBadge}>Ad</span> : publisherLogoSrc === null ? null : publisherLogoSrc ? (
             <img
               className={`${styles.publisherMark} ${styles.publisherLogo}`}
               src={publisherLogoSrc}
               alt=""
             />
-          ) : variant === "ad" ? null : variant === "watch" ? (
+          ) : variant === "watch" ? (
             <YahooMark />
           ) : (
             <MediumMark />

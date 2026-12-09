@@ -1,4 +1,4 @@
-.root { width: 160px; height: 276px; flex: 0 0 160px; }
+.root { width: 160px; height: 276px; flex: 0 0 160px; color: var(--gnrc-color-feed-card-foreground-primary); font-family: var(--gnrc-font-family-functional); font-variation-settings: "opsz" 10.5; font-feature-settings: "calt" off; }
 .image { display: block; width: 136px; height: 136px; border-radius: var(--gnrc-border-radius-card-nested); object-fit: cover; }
 .body { display: flex; width: 100%; padding: 0 2px 4px; flex-direction: column; gap: 6px; }
 .title {

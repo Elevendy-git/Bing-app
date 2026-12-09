@@ -12,7 +12,7 @@ describe("Library preview interaction boundaries", () => {
     ))}</>);
     const controls = screen.getAllByRole("group", { name: /controls$/ });
     const interactiveArtwork = [
-      screen.getByRole("navigation", { name: "Bing app navigation" }),
+      ...screen.getAllByRole("navigation", { name: "Bing app navigation" }),
       screen.getByRole("navigation", { name: "IAB footer navigation" }),
       screen.getByRole("button", { name: "Go to slide 1" }).closest("article")!,
       screen.getByRole("group", { name: "Switcher preview" }),
@@ -27,19 +27,31 @@ describe("Library preview interaction boundaries", () => {
     }
   });
 
-  it("switches the footer by clicking its destinations without a side control", () => {
+  it("switches both footer variants independently by clicking their destinations without side controls", () => {
     render(<PreviewLibraryGroup group={previewComponentGroups.find((group) => group.id === "footer")!}
       theme="light" showTitle />);
     expect(screen.queryByRole("group", { name: "Footer controls" })).not.toBeInTheDocument();
-    const footer = within(screen.getByRole("navigation", { name: "Bing app navigation" }));
-    const home = footer.getByRole("button", { name: "Home" });
-    const collections = footer.getByRole("button", { name: "Collections" });
-    fireEvent.click(collections);
-    expect(collections).toHaveAttribute("aria-current", "page");
-    expect(home).not.toHaveAttribute("aria-current");
-    fireEvent.click(home);
-    expect(home).toHaveAttribute("aria-current", "page");
-    expect(collections).not.toHaveAttribute("aria-current");
+    const footers = screen.getAllByRole("navigation", { name: "Bing app navigation" }).map(footer => ({
+      home: within(footer).getByRole("button", { name: "Home" }),
+      collections: within(footer).getByRole("button", { name: "Collections" }),
+    }));
+    expect(footers).toHaveLength(2);
+    for (const { home, collections } of footers) {
+      expect(home).toHaveAttribute("aria-current", "page");
+      expect(collections).not.toHaveAttribute("aria-current");
+    }
+    for (const [index, { home, collections }] of footers.entries()) {
+      fireEvent.click(collections);
+      expect(collections).toHaveAttribute("aria-current", "page");
+      expect(home).not.toHaveAttribute("aria-current");
+      for (const other of footers.filter((_, otherIndex) => otherIndex !== index)) {
+        expect(other.home).toHaveAttribute("aria-current", "page");
+        expect(other.collections).not.toHaveAttribute("aria-current");
+      }
+      fireEvent.click(home);
+      expect(home).toHaveAttribute("aria-current", "page");
+      expect(collections).not.toHaveAttribute("aria-current");
+    }
   });
 
   it("switches Multi-cards with pagination, keyboard and drag instead of a side control", async () => {

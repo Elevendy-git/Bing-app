@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { FeedCard, type FeedCardItem, type FeedMoreOptionsHandler, type FeedArticleOpenHandler } from "../../components/FeedCard";
 import { fetchMsnFeed, newsElapsedTime, type MsnFeed } from "../../services/msnFeed";
 import { awaitPublicApiReady } from "../../services/publicApiReady";
+import { HomepageEvents } from "./HomepageEvents";
 import styles from "./Homepage.module.css";
 import liveStyles from "./LiveHomepageFeed.module.css";
 
@@ -156,15 +157,19 @@ export function LiveHomepageFeed({ scrollRef, active = true, onMoreOptions, onOp
     onMoreOptions={onMoreOptions} onOpenArticle={onOpenArticle}
     className={styles.feedCard} mediaAspectRatio={312 / 172} imageLoading={eager ? "eager" : "lazy"} />;
   const carousel = cards?.slice(1, Math.min(firstPageCount.current, 6)) ?? [];
+  // Count each rendered news card once, including a multi-story carousel.
+  // Keep the event row outside MSN's article data and continuation cursor.
+  const placements = cards?.length ? [
+    card(cards[0], true),
+    ...(carousel.length > 1 ? [<FeedCard key={`carousel:${carousel.map(item => item.id).join("-")}`} {...carousel[0]} slides={carousel}
+      onMoreOptions={onMoreOptions} onOpenArticle={onOpenArticle}
+      variant="multi" className={styles.feedCard} mediaAspectRatio={312 / 172} imageLoading="lazy" />] : carousel.map(item => card(item))),
+    ...cards.slice(1 + carousel.length).map(item => card(item)),
+  ] : [];
+  if (placements.length >= 3) placements.splice(3, 0, <HomepageEvents key="homepage-events" />);
   return <section className={styles.feed} aria-label="Home feed" aria-busy={Boolean(loading)}
     data-feed-source="msn" data-fetched-at={feed?.fetchedAt} data-article-count={cards?.length ?? 0}>
-    {cards?.length ? <>
-      {card(cards[0], true)}
-      {carousel.length > 1 ? <FeedCard key={carousel.map(item => item.id).join("-")} {...carousel[0]} slides={carousel}
-        onMoreOptions={onMoreOptions} onOpenArticle={onOpenArticle}
-        variant="multi" className={styles.feedCard} mediaAspectRatio={312 / 172} imageLoading="lazy" /> : carousel.map(item => card(item))}
-      {cards.slice(1 + carousel.length).map(item => card(item))}
-    </> : null}
+    {placements}
     {loading && loading.kind !== "refresh" && Array.from({ length: feed ? 1 : 3 }, (_, index) => <FeedCard key={`loading-${index}`} variant="loading"
       className={styles.feedCard} mediaAspectRatio={312 / 172} />)}
     {error && <div className={liveStyles.message} role="status">
