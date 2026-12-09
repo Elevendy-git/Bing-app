@@ -1,7 +1,9 @@
 import { Home24Filled, Home24Regular, Home28Filled, Home28Regular } from "@fluentui/react-icons";
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useState, type CSSProperties } from "react";
+import { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity, type MotionStyle } from "motion/react";
 import type { AppFooterAppearance } from "./AppFooterAppearance";
-import { iosMotionCss } from "../../motion/iosMotion";
+import { iosFooterGlass, iosMotion, iosMotionCss } from "../../motion/iosMotion";
+import { useAppFooterSelectionMotion } from "./AppFooterSelectionMotion";
 import { APP_FOOTER_COPILOT_ICON } from "./AppFooter.assets";
 import styles from "./AppFooter.module.css";
 
@@ -158,6 +160,32 @@ export function AppFooter({
     useState<SelectableFooterDestination>(defaultSelectedTab);
   const currentTab = selectedTab ?? internalSelectedTab;
   const liveMotion = animated ?? Boolean(onSelectedTabChange);
+  const reducedMotion = useReducedMotion();
+  const sharedProgress = useAppFooterSelectionMotion();
+  const localProgress = useMotionValue(currentTab === "home" ? 0 : 1);
+  const sharedSelection = liveMotion && variant === "glass" && sharedProgress;
+  const progress = sharedSelection || localProgress;
+  const liquidMotion = liveMotion && variant === "glass" && !reducedMotion;
+  useLayoutEffect(() => {
+    if (sharedSelection) return;
+    const target = currentTab === "home" ? 0 : 1;
+    if (!liquidMotion) { localProgress.jump(target); return; }
+    if (localProgress.get() === target) return;
+    const controls = animate(localProgress, target, iosMotion.footerSelection);
+    return () => controls.stop();
+  }, [currentTab, sharedSelection, liquidMotion, localProgress]);
+  const velocity = useVelocity(progress);
+  const held = useMotionValue(0);
+  const opticalTarget = useTransform(() => liquidMotion
+    ? Math.max(Math.min(Math.abs(velocity.get()) / iosFooterGlass.velocityForFullEffect, 1), held.get()) : 0);
+  const optics = useSpring(opticalTarget, iosMotion.footerOptics);
+  useLayoutEffect(() => {
+    if (!liquidMotion) { held.jump(0); optics.jump(0); }
+  }, [liquidMotion, held, optics]);
+  const scaleX = useTransform(optics, value => 1 + value * iosFooterGlass.stretch);
+  const scaleY = useTransform(optics, value => 1 - value * iosFooterGlass.compression);
+  const fillOpacity = useTransform(optics, value => 1 - value * iosFooterGlass.movingFillReduction);
+  const reflectionPosition = useTransform(progress, value => `${100 - value * 100}% 50%`);
 
   const selectTab = (destination: SelectableFooterDestination) => {
     if (selectedTab === undefined) setInternalSelectedTab(destination);
@@ -169,8 +197,23 @@ export function AppFooter({
       aria-label={navigationLabel} data-footer-appearance={variant} data-selected-tab={currentTab}
       data-live-motion={liveMotion || undefined} style={iosMotionCss as CSSProperties}>
       <span className={styles.material} aria-hidden="true" />
-      <nav className={styles.actions} aria-label={navigationLabel}>
-        <span className={styles.selection} aria-hidden="true" />
+      <nav className={styles.actions} aria-label={navigationLabel}
+        onPointerDown={event => {
+          if (liquidMotion && (event.target as Element).closest("button")) {
+            held.set(event.pointerType === "touch" ? iosFooterGlass.touchLift : iosFooterGlass.pointerLift);
+          }
+        }}
+        onPointerUp={() => held.set(0)} onPointerCancel={() => held.set(0)} onPointerLeave={() => held.set(0)}
+        onKeyDown={event => { if (liquidMotion && (event.key === " " || event.key === "Enter")) held.set(iosFooterGlass.keyboardLift); }}
+        onKeyUp={() => held.set(0)} onBlur={() => held.set(0)}>
+        <motion.span className={styles.selection} aria-hidden="true"
+          style={{ "--gnrc-footer-selection-progress": progress } as MotionStyle}>
+          <motion.span className={styles.lens} style={{ scaleX, scaleY }}>
+            <motion.span className={styles.lensFill} style={{ opacity: fillOpacity }} />
+            <motion.span className={styles.lensGlass} style={{ opacity: optics }} />
+            <motion.span className={styles.lensReflection} style={{ opacity: optics, backgroundPosition: reflectionPosition }} />
+          </motion.span>
+        </motion.span>
         {(["home", "copilot", "collections"] as const).map((destination) => (
           <FooterTab
             destination={destination}

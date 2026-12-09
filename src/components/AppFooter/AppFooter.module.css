@@ -3,6 +3,7 @@
 .root * { box-sizing: border-box; }
 
 .root {
+  --gnrc-footer-selection-progress: 0;
   position: relative;
   width: 390px;
   height: 52px;
@@ -91,14 +92,27 @@
   position: absolute;
   top: -1px;
   bottom: -1px;
-  left: 0;
+  left: calc(var(--gnrc-footer-selection-progress) * (100% + 78px) / 2);
   width: calc((100% - 78px) / 2);
   border-radius: 100px;
-  background: var(--gnrc-color-app-footer-glass-selection, color-mix(in srgb, var(--gnrc-color-app-footer-icon-rest) 9%, transparent));
   opacity: 0;
   pointer-events: none;
 }
-.root[data-selected-tab="collections"] .selection { left: calc((100% + 78px) / 2); }
+.root[data-selected-tab="collections"] { --gnrc-footer-selection-progress: 1; }
+.lens, .lensFill, .lensGlass, .lensReflection { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.lens { transform-origin: center; }
+.lensFill { background: var(--gnrc-color-app-footer-glass-selection); }
+.lensGlass {
+  background: color-mix(in srgb, var(--gnrc-color-app-footer-surface) 12%, transparent);
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 65%), inset 0 -1px 2px rgb(255 255 255 / 35%), 0 3px 8px rgb(0 0 0 / 12%);
+  -webkit-backdrop-filter: blur(7px) saturate(1.7);
+  backdrop-filter: blur(7px) saturate(1.7);
+}
+.lensReflection {
+  overflow: hidden;
+  background-image: linear-gradient(112deg, transparent 22%, rgb(255 255 255 / 30%) 44%, rgb(255 255 255 / 5%) 51%, transparent 68%);
+  background-size: 220% 100%;
+}
 
 /* 393px reference: 68px row insets, 54px actions and a 4px material rim. */
 .glass { height: calc(61px + var(--gnrc-ios-safe-bottom)); }
@@ -121,8 +135,7 @@
 .glass .selected[data-destination="collections"] { color: var(--gnrc-color-app-footer-glass-icon-recent-selected); }
 .glass .tab[data-destination="copilot"] { width: 0px; flex: 1 1 0px; }
 .glass .tab:not(:last-child) { margin-right: -8px; }
-.glass .selection { top: 0; bottom: 0; width: calc((100% + 12px) / 3 + 4.33px); opacity: 1; }
-.glass[data-selected-tab="collections"] .selection { left: calc(2 * ((100% + 12px) / 3 - 8px)); }
+.glass .selection { top: 0; bottom: 0; left: calc(var(--gnrc-footer-selection-progress) * 2 * ((100% + 12px) / 3 - 8px)); width: calc((100% + 12px) / 3 + 4.33px); opacity: 1; }
 
 .root[data-live-motion] { transition: height var(--gnrc-motion-footer-morph); }
 .root[data-live-motion] .material {
@@ -136,7 +149,7 @@
 .root[data-live-motion] .tab { transition: flex-grow var(--gnrc-motion-footer-morph), flex-shrink var(--gnrc-motion-footer-morph), flex-basis var(--gnrc-motion-footer-morph), width var(--gnrc-motion-footer-morph), margin var(--gnrc-motion-footer-morph), padding var(--gnrc-motion-footer-morph), color var(--gnrc-motion-footer-morph); }
 .root[data-live-motion] .homeIcon { transition: width var(--gnrc-motion-footer-morph), height var(--gnrc-motion-footer-morph), flex-basis var(--gnrc-motion-footer-morph); }
 .root[data-live-motion] .homeIcon > svg { transition: opacity var(--gnrc-motion-footer-morph); }
-.root[data-live-motion] .selection { transition: top var(--gnrc-motion-footer-morph), bottom var(--gnrc-motion-footer-morph), left var(--gnrc-motion-footer-morph), width var(--gnrc-motion-footer-morph), opacity var(--gnrc-motion-footer-morph); }
+.root[data-live-motion] .selection { transition: top var(--gnrc-motion-footer-morph), bottom var(--gnrc-motion-footer-morph), width var(--gnrc-motion-footer-morph), opacity var(--gnrc-motion-footer-morph); }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass .material { background-color: var(--gnrc-color-app-footer-surface); }
@@ -145,7 +158,12 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass .material { background-color: var(--gnrc-color-app-footer-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass .material::before { opacity: 0; }
+  .lensFill { opacity: 1 !important; }
+  .lensGlass, .lensReflection { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .root[data-live-motion], .root[data-live-motion] *, .root[data-live-motion] *::before { transition: none; }
+  .lens { transform: none !important; }
+  .lensFill { opacity: 1 !important; }
+  .lensGlass, .lensReflection { display: none; }
 }

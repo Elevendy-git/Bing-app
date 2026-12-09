@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { SelectableFooterDestination } from "../components/AppFooter";
+import { AppFooterSelectionMotionProvider } from "../components/AppFooter/AppFooterSelectionMotion";
 import { IOSHomeIndicator } from "../components/IOSHomeIndicator";
 import { IOSStatusBar } from "../components/IOSStatusBar";
 import { Homepage, type HomepageProps } from "./Homepage";
@@ -301,7 +302,7 @@ export function BingAppPrototype({ initialPage = "home", account = PROFILE_ACCOU
     setPage(privateMode && (searchReturnPage === "tabs" || searchReturnPage === "history") ? "recent" : searchReturnPage);
   };
   return (
-    <>
+    <AppFooterSelectionMotionProvider destination={page === "home" ? "home" : page === "recent" && recentOrigin === "home" ? "collections" : undefined}>
       <div className={`${styles.appSurfaces} ${voicePresence.presented ? styles.voiceCovered : ""}`}
         aria-hidden={voicePresence.presented || undefined} {...(voicePresence.presented ? { inert: "" } : {})}>
       <ScreenLayer ref={homeRef} className={`${screenClass} ${returningHome ? styles.hiddenSystemChrome : ""}`} visible={homeVisible} immediate={returningHome}
@@ -446,6 +447,6 @@ export function BingAppPrototype({ initialPage = "home", account = PROFILE_ACCOU
       {voicePresence.presented && <div className={styles.voiceSystemChrome} aria-hidden="true">
         <IOSStatusBar timeSource={timeSource} /><IOSHomeIndicator placement="overlay" />
       </div>}
-    </>
+    </AppFooterSelectionMotionProvider>
   );
 }

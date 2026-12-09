@@ -86,6 +86,35 @@ the hidden system artwork does not enter, exit or flash during navigation or a
 footer morph. The standalone component Library can explicitly opt into artwork
 when demonstrating its visibility control.
 
+### Glass tab selection
+
+Rechecked [HIG: Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
+and the Materials/Tab bars guidance above on 9 December 2026. The native analogy
+is the interactive Liquid Glass selection lens in an iOS tab bar: brief tactile
+feedback, a continuous position change, and material highlights that recede after
+interaction. Apple documents interruptible motion, direct-touch emphasis and
+Reduce Motion behavior; it does not publish this lens's spring or deformation
+parameters. The user's supplied Figma still defines the resting appearance.
+
+Home and Recent retain separate page trees, so share a normalized selection
+MotionValue across their footers. Both draw the same intermediate lens position
+during the existing page crossfade. Animate that value with
+`iosMotion.footerSelection` (mass 1, stiffness 500, damping 42); reverse from the
+current position and velocity. Search, detail pages and IAB pause ownership;
+returning to an app root snaps to the correct selection before paint. Standalone
+Library footers use a local value; passive Key screens stay still.
+
+Use normalized travel velocity to drive transient optics through
+`iosMotion.footerOptics` (mass 1, stiffness 700, damping 50). At full response the
+lens stretches horizontally by 16%, compresses vertically by 6%, reveals a soft
+rim/reflection and reduces its resting fill by 45%. `iosFooterGlass` also contains
+the touch/pointer/keyboard lift strengths. These values, the 7 px moving blur and
+saturation 1.7 are prototype tuning, not measured iOS 27 constants. The web effect
+combines backdrop blur and light layers; it does not run Apple's native refraction
+renderer. At rest all transient layers return to zero and the Figma fill/geometry
+remain unchanged. Reduced motion removes travel/deformation; reduced transparency
+or increased contrast keeps the opaque fill and suppresses optical overlays.
+
 ## IAB search loading
 
 The supplied Bing iOS screenshot places a thin blue line inside the bottom of

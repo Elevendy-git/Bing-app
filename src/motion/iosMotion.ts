@@ -24,6 +24,10 @@ export const iosMotion = {
   control: { type: "tween", duration: 0.2, ease: settle },
   // User-requested continuous glass morph. Web tuning, not an Apple system constant.
   footerMorph: { type: "tween", duration: 0.32, ease: settle },
+  // Shared tab lens; physical response preserves velocity on reversal.
+  // These are web tuning, not published UITabBar / Liquid Glass constants.
+  footerSelection: { type: "spring", mass: 1, stiffness: 500, damping: 42 },
+  footerOptics: { type: "spring", mass: 1, stiffness: 700, damping: 50 },
   // HIG Motion + UIKit batch updates: short feedback, coordinated layout, no bounce.
   pageFade: { type: "tween", duration: 0.16, ease: "easeOut" },
   listCollapse: { type: "tween", duration: 0.24, ease: settle },
@@ -49,6 +53,17 @@ export const iosMenuMotion = {
 
 /** Device-pixel gesture tuning; not a published UIScrollView threshold. */
 export const iosFeedGesture = { tapSlop: 6 };
+
+/** Transient lens feedback; resting geometry and fills still come from Figma. */
+export const iosFooterGlass = {
+  velocityForFullEffect: 8,
+  stretch: 0.16,
+  compression: 0.06,
+  touchLift: 0.55,
+  pointerLift: 0.25,
+  keyboardLift: 0.2,
+  movingFillReduction: 0.45,
+};
 
 /** Web gesture tuning for double-tapping Shift; Apple documents behavior, not this interval. */
 export const iosKeyboardInteraction = { doubleTapWindowMs: 300 };
