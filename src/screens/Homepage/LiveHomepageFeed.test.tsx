@@ -4,6 +4,11 @@ import { Homepage } from "./Homepage";
 import { LiveHomepageFeed } from "./LiveHomepageFeed";
 import { fetchMsnFeed, newsElapsedTime, type MsnFeed } from "../../services/msnFeed";
 
+vi.mock("./LiveHomepageVideos", async () => {
+  const { FeedVideoGroup } = await import("../../components/FeedCard");
+  return { LiveHomepageVideos: ({ className }: { className?: string }) => <FeedVideoGroup className={className} /> };
+});
+
 const news: MsnFeed = { source: "msn", market: "en-us", fetchedAt: "2026-10-21T06:00:00Z", nextCursor: null,
   items: Array.from({ length: 8 }, (_, index) => ({ id: String(index), title: `News ${index}`, publisher: `Publisher ${index}`,
     url: `https://www.msn.com/en-us/news/ar-${index}`, imageSrc: `https://th.bing.com/news-${index}.jpg`, imageAlt: `Photo ${index}`,
@@ -36,7 +41,13 @@ async function approachBottom() {
 describe("Homepage MSN news", () => {
   it("reuses the single and interactive carousel components with unique actual stories", async () => {
     render(<LiveHomepageFeed />);
-    expect(screen.getAllByRole("article", { name: "Loading feed card" })).toHaveLength(3);
+    const loadingCards = screen.getAllByRole("article", { name: "Loading feed card" });
+    expect(loadingCards).toHaveLength(3);
+    const loadingFeed = screen.getByRole("region", { name: "Home feed" });
+    expect(loadingFeed.children[0]).toBe(loadingCards[0]);
+    expect(loadingFeed.children[1]).toBe(loadingCards[1]);
+    expect(loadingFeed.children[2].querySelectorAll('[data-feed-card="video"]')).toHaveLength(4);
+    expect(loadingFeed.children[3]).toBe(loadingCards[2]);
     const headline = await screen.findByRole("heading", { name: "News 0" });
     const first = headline.closest("article")!;
     expect(within(first).getByText("Publisher 0")).toBeVisible();
@@ -52,7 +63,7 @@ describe("Homepage MSN news", () => {
     expect(vi.mocked(fetch).mock.calls[0]).toEqual(["/api/msn-feed", expect.objectContaining({ credentials: "omit" })]);
   });
 
-  it("places events fourth after three news cards, counting the carousel as one", async () => {
+  it("places videos third and events after three news cards, counting the carousel as one", async () => {
     render(<LiveHomepageFeed />);
     expect(screen.queryByRole("region", { name: "Upcoming events" })).toBeNull();
     await screen.findByRole("heading", { name: "News 0" });
@@ -60,9 +71,10 @@ describe("Homepage MSN news", () => {
     const events = screen.getByRole("region", { name: "Upcoming events" });
     expect(feed.children[0]).toContainElement(screen.getByRole("heading", { name: "News 0" }));
     expect(feed.children[1]).toContainElement(screen.getByRole("group", { name: "Slide 1 of 5: News 1" }));
-    expect(feed.children[2]).toContainElement(screen.getByRole("heading", { name: "News 6" }));
-    expect(feed.children[3]).toBe(events);
-    expect(feed.children[4]).toContainElement(screen.getByRole("heading", { name: "News 7" }));
+    expect(feed.children[2].querySelectorAll('[data-feed-card="video"]')).toHaveLength(4);
+    expect(feed.children[3]).toContainElement(screen.getByRole("heading", { name: "News 6" }));
+    expect(feed.children[4]).toBe(events);
+    expect(feed.children[5]).toContainElement(screen.getByRole("heading", { name: "News 7" }));
   });
 
   it("waits for a third actual news placement before adding events to a short feed", async () => {
@@ -75,8 +87,8 @@ describe("Homepage MSN news", () => {
     await approachBottom();
     await screen.findByRole("heading", { name: "News 2" });
     const feed = screen.getByRole("region", { name: "Home feed" });
-    expect(feed.children[2]).toContainElement(screen.getByRole("heading", { name: "News 2" }));
-    expect(feed.children[3]).toBe(screen.getByRole("region", { name: "Upcoming events" }));
+    expect(feed.children[3]).toContainElement(screen.getByRole("heading", { name: "News 2" }));
+    expect(feed.children[4]).toBe(screen.getByRole("region", { name: "Upcoming events" }));
     expect(screen.getByRole("heading", { name: "News 0" })).toBe(lead);
     expect(screen.getByRole("heading", { name: "News 1" })).toBe(second);
     expect(feed).toHaveAttribute("data-article-count", "3");
@@ -86,7 +98,7 @@ describe("Homepage MSN news", () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
     render(<LiveHomepageFeed />);
     expect(await screen.findByText("News couldn’t load")).toBeVisible();
-    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("article").filter(article => article.dataset.feedCard !== "video")).toHaveLength(0);
     expect(screen.queryByRole("region", { name: "Upcoming events" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "News 0" })).toBeVisible();
@@ -126,7 +138,7 @@ describe("Homepage MSN news", () => {
     expect(screen.getByRole("group", { name: "Slide 2 of 5: News 2" })).toBeVisible();
     expect(screen.getByRole("group", { name: "Slide 2 of 5: News 2" })).toBe(carousel);
     expect(screen.getAllByRole("region", { name: "Upcoming events" })).toEqual([events]);
-    expect(screen.getByRole("region", { name: "Home feed" }).children[3]).toBe(events);
+    expect(screen.getByRole("region", { name: "Home feed" }).children[4]).toBe(events);
     expect(screen.getByRole("region", { name: "Home feed" })).toHaveAttribute("data-article-count", "9");
     expect(vi.mocked(fetch).mock.calls[1][0]).toBe("/api/msn-feed?cursor=page-2");
     expect(screen.getByText("You’re all caught up")).toBeVisible();

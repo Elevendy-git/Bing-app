@@ -196,6 +196,11 @@
   gap: var(--gnrc-spacing-component-base-300);
 }
 
+.feed > .feedVideos {
+  --gnrc-video-group-inset: var(--gnrc-layout-content-inset);
+  width: 100%;
+}
+
 .feedCard {
   --gnrc-feed-card-publisher-size: 16px;
   --gnrc-feed-card-attribution-inset: 2px;

@@ -6,6 +6,8 @@ import { useSearchSuggestions } from "../screens/Search/useSearchSuggestions";
 import { awaitPublicApiReady } from "./publicApiReady";
 
 vi.mock("./publicApiReady", () => ({ awaitPublicApiReady: vi.fn() }));
+// Video readiness has its own consumer tests; keep these news deadlines isolated.
+vi.mock("../screens/Homepage/LiveHomepageVideos", () => ({ LiveHomepageVideos: () => null }));
 
 function deferred() {
   let resolve!: () => void;

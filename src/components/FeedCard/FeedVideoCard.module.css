@@ -1,0 +1,168 @@
+.card {
+  --gnrc-video-card-foreground: #fff;
+  --gnrc-video-card-audio-surface: rgb(37 37 37 / 82%);
+  position: relative;
+  width: 160px;
+  height: 224px;
+  flex: 0 0 160px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #252525;
+  color: var(--gnrc-video-card-foreground);
+  isolation: isolate;
+}
+
+.surface {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.audioButton:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.loadingCard { background: var(--gnrc-color-background-card-on-secondary); }
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+video.image { pointer-events: none; }
+
+.blur, .shade { position: absolute; inset: 0; pointer-events: none; }
+.blur {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  mask-image: linear-gradient(to bottom, transparent 55%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 55%, #000 100%);
+}
+.shade {
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 5%)),
+    linear-gradient(to bottom, transparent 20%, rgb(0 0 0 / 60%) 80%);
+}
+
+.body {
+  position: absolute;
+  inset: auto 14px 16px;
+  display: flex;
+  max-height: 64px;
+  flex-direction: column;
+  gap: var(--gnrc-spacing-component-base-100);
+  pointer-events: none;
+  font-family: var(--gnrc-font-family-functional);
+  font-feature-settings: "calt" off;
+}
+
+.attribution {
+  display: flex;
+  height: 20px;
+  padding-left: var(--gnrc-spacing-component-base-050);
+  align-items: center;
+  gap: var(--gnrc-spacing-component-base-050);
+}
+
+.publisherMark {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: var(--gnrc-video-card-foreground);
+  color: #252525;
+  font-size: 12px;
+  font-weight: var(--gnrc-font-weight-functional-strong);
+}
+.publisherMark img { display: block; }
+.publisherMark .dynamicLogo { width: 16px; height: 16px; border-radius: inherit; object-fit: cover; }
+.publisher { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px; font-size: 12px; font-weight: 420; line-height: 16px; }
+.title {
+  display: -webkit-box;
+  max-height: 40px;
+  margin: 0 2px;
+  overflow: hidden;
+  font-family: "Feed Video Semibold", var(--gnrc-font-family-functional);
+  font-size: var(--gnrc-font-size-functional-body-small);
+  font-weight: var(--gnrc-font-weight-functional-medium);
+  line-height: var(--gnrc-line-height-functional-body-small);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.audioButton {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--gnrc-video-card-audio-surface);
+  color: var(--gnrc-video-card-foreground);
+}
+button.audioButton { cursor: pointer; }
+.audioIcon { display: flex; width: 16px; height: 16px; align-items: center; justify-content: center; }
+.audioIcon svg { display: block; width: 16px; height: 16px; }
+.mutedGlyph {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("./assets/video/speaker-muted.svg") center / contain no-repeat;
+  -webkit-mask: url("./assets/video/speaker-muted.svg") center / contain no-repeat;
+}
+
+.group { --gnrc-video-group-inset: 0px; display: flex; width: 350px; max-width: 100%; min-width: 0; padding-bottom: 8px; flex-direction: column; gap: 10px; }
+.heading {
+  height: 26px;
+  margin: 0;
+  padding: 0 var(--gnrc-spacing-component-base-100);
+  color: var(--gnrc-color-feed-card-foreground-primary);
+  font-family: var(--gnrc-font-family-functional);
+  font-size: 20px;
+  font-weight: var(--gnrc-font-weight-functional-strong);
+  line-height: 26px;
+  letter-spacing: -0.2px;
+  font-feature-settings: "calt" off;
+}
+.cards {
+  display: block;
+  width: calc(100% + 2 * var(--gnrc-video-group-inset));
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gnrc-video-group-inset));
+  padding-inline: var(--gnrc-video-group-inset);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.track { display: flex; width: max-content; min-width: 100%; gap: 12px; }
+.cards::-webkit-scrollbar { display: none; }
+.cards:focus-visible { outline: 2px solid var(--gnrc-color-app-list-accent); outline-offset: 2px; border-radius: 28px; }
+/* Figma's Text Semibold face at weight 550; the shared regular face covers 400–599. */
+@font-face {
+  font-family: "Feed Video Semibold";
+  font-style: normal;
+  font-weight: 550;
+  font-display: swap;
+  src: url("./assets/video/segoeui-semibold.woff") format("woff");
+}
+

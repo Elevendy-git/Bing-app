@@ -2,7 +2,8 @@
 
 The workbench's Prototype passes `feedSource="msn"` to Homepage. Library and
 Key screens continue to use the original Figma data, including sponsored and
-event variants. Live Prototype renders only article data actually returned by MSN.
+event variants. Live Prototype renders only article data actually returned by MSN. The video row
+uses the separate [MSN Shorts adapter](./msn-videos.md), independent of news pagination.
 
 ## Source and mapping
 

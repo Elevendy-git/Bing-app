@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { pathToFileURL } from "node:url";
 import { handleSearchSuggestions } from "./searchSuggestions";
 import { createMsnFeedHandler } from "./msnFeed";
+import { createMsnVideosHandler } from "./msnVideos";
 import { handleBingSerp } from "./bingSerp";
 import { handleWebPage } from "./webPage";
 import { sendJson as send } from "./http";
@@ -52,6 +53,7 @@ export function createProductionServer(config = productionConfig()) {
   const handlers = new Map([
     ["/api/search-suggestions", handleSearchSuggestions],
     ["/api/msn-feed", createMsnFeedHandler()],
+    ["/api/msn-videos", createMsnVideosHandler()],
     ["/api/bing-serp", handleBingSerp],
     ["/api/web-page", handleWebPage],
   ]);

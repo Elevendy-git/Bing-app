@@ -1,4 +1,4 @@
-import { FeedCard, type FeedCardItem, type FeedMoreOptionsHandler } from "../../components/FeedCard";
+import { FeedCard, FeedVideoGroup, type FeedCardItem, type FeedMoreOptionsHandler } from "../../components/FeedCard";
 import { HomepageEvents } from "./HomepageEvents";
 import styles from "./Homepage.module.css";
 
@@ -31,6 +31,7 @@ export function HomepageFeed({ onMoreOptions }: { onMoreOptions?: FeedMoreOption
         title="Why UX Designers Are Shifting Away From Their Careers" />
       <FeedCard className={styles.feedCard} mediaAspectRatio={312 / 172} onMoreOptions={onMoreOptions}
         variant="multi" {...technologyStory} slides={technologySlides} />
+      <FeedVideoGroup className={styles.feedVideos} />
       <FeedCard className={styles.feedCard} mediaAspectRatio={312 / 172}
         variant="ad" imageSrc={ad} imageAlt="Colorful collectible characters on a surreal landscape"
         publisher="Reddit" elapsedTime="2h" title="How Emerging Technologies are Reshaping the Future of Work" />

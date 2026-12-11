@@ -729,3 +729,69 @@ The 332 px travel/63 px Glance gap at 874 px, smaller-height clamps and 30% snap
 threshold are web prototype spatial tuning. Existing 320 ms settling, curves,
 interruptibility and reduced-motion behavior are unchanged. No Apple-published
 scroll or keyboard animation constant is inferred.
+
+## Visible Shorts previews — 11 December 2026
+
+Checked [Apple HIG: Motion](https://developer.apple.com/design/human-interface-guidelines/motion),
+[UIKit: isVideoAutoplayEnabled](https://developer.apple.com/documentation/uikit/uiaccessibility/isvideoautoplayenabled)
+and [WebKit: New video policies for iOS](https://webkit.org/blog/6784/new-video-policies-for-ios/).
+The established iOS analogy is an inline, muted video preview that plays while
+visible and pauses offscreen. WebKit documents muted autoplay, visibility-based
+autoplay, `playsinline` and a `play()` promise that may reject. The WebKit source
+describes established behavior introduced in iOS 10; it is not an iOS 27-specific
+interaction specification. UIKit separately exposes the native Auto-Play Video
+Previews preference.
+
+The feed plays at most one eligible preview: the first card in the row with at
+least 50% visibility. Share that threshold through
+`iosFeedVideo.visibilityThreshold = 0.5`. Previews play inline, muted and looping,
+and pause when offscreen, when their phone/workbench preview is inactive or when
+the document is hidden. Preserve `currentTime` when pausing so returning to an
+eligible preview continues from its retained position. The title and source stay
+visible throughout playback, with no native transport controls. If the browser
+rejects autoplay, keep the poster visible.
+
+The browser does not directly expose UIKit's Auto-Play Video Previews preference.
+For `prefers-reduced-motion: reduce`, this web prototype conservatively keeps the
+poster and text visible without autoplay. This is a web accessibility adaptation,
+not a claim to read the native preference. The single-preview rule, first-visible
+selection, 50% threshold, looping and background/inactive pause policy are
+prototype choices; Apple does not publish these as iOS 27 system constants.
+Playback state changes add no custom transition, duration, easing or spring.
+
+### Shorts scrolling
+
+The Shorts row retains native horizontal free scrolling, without card snapping
+or an animated scroll target. Scrolling still updates which visible video
+preview plays; the inline playback policy above is unchanged.
+
+Per the user's follow-up, reaching the first card has a small edge rebound.
+Checked [UIScrollView.bounces](https://developer.apple.com/documentation/uikit/uiscrollview/bounces),
+[alwaysBounceHorizontal](https://developer.apple.com/documentation/uikit/uiscrollview/alwaysbouncehorizontal)
+and [WWDC23: Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/).
+The established iOS analogy is pulling past a scroll view's leading content edge
+and returning to that edge to indicate the end. Apple documents this behavior,
+not an iOS 27 rubber-band formula, displacement cap or spring coefficient.
+`alwaysBounceHorizontal` concerns content smaller than the viewport; it is not
+a stronger rebound setting.
+
+Touch scrolling retains the browser's native edge feedback. The desktop
+wheel/trackpad fallback only consumes the unused negative horizontal delta when
+it would cross the leading edge. It prevents that wheel event's native action
+before drawing a positive translation on the inner track, so the two effects
+do not accumulate. If a browser already reports a negative native `scrollLeft`,
+leave it in charge and clear the fallback. Middle scrolling, vertical gestures,
+zoom gestures and the far end remain native; no per-card snapping is restored.
+
+For this web prototype, `iosFeedVideoEdge` limits extra travel to 56 CSS pixels
+with `maxPull * (0.4 * distance) / (maxPull + 0.4 * distance)`. After 60 ms without
+a horizontal wheel event, restore only the track translation with
+`iosMotion.videoEdgeReturn`: mass 1, stiffness 520, damping 42, rest speed 3 and
+rest delta 0.2. Do not animate the native scroll position. These coefficients,
+the 16 px line-wheel conversion, cap and idle interval are web tuning, not
+Apple-published system constants. The return is clamped at zero to avoid another
+inward oscillation. Reverse input consumes the currently visible stretch first
+and then resumes native scrolling. A new wheel input takes over at the drawn
+position; cancellation tokens prevent a stopped animation from writing back.
+Reduce Motion disables the custom translation entirely. Inactive/unmounted rows
+cancel the pending return and clear the track transform.

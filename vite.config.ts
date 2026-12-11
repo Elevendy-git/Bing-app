@@ -5,6 +5,7 @@ import { searchSuggestionsPlugin } from "./server/searchSuggestions";
 import { bingSerpPlugin } from "./server/bingSerp";
 import { webPagePlugin } from "./server/webPage";
 import { msnFeedPlugin } from "./server/msnFeed";
+import { msnVideosPlugin } from "./server/msnVideos";
 import { rewardsPlugin } from "./server/rewards";
 
 export default defineConfig(({ mode }) => ({
@@ -19,7 +20,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  plugins: [react(), searchSuggestionsPlugin(), bingSerpPlugin(), webPagePlugin(), msnFeedPlugin(), rewardsPlugin()],
+  plugins: [react(), searchSuggestionsPlugin(), bingSerpPlugin(), webPagePlugin(), msnFeedPlugin(), msnVideosPlugin(), rewardsPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

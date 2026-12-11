@@ -1,0 +1,21 @@
+.message {
+  display: flex;
+  width: 100%;
+  min-height: 224px;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--gnrc-spacing-component-base-200);
+  color: var(--gnrc-color-feed-card-foreground-secondary);
+}
+.message p { margin: 0; }
+.message button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--gnrc-border-radius-circular);
+  background: var(--gnrc-color-feed-card-surface);
+  color: var(--gnrc-color-app-list-section-action);
+  cursor: pointer;
+}
+.message button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

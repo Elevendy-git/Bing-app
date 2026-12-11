@@ -14,6 +14,10 @@ const serp = '<main id="b_content"><ol id="b_results"><li><a href="https://examp
 const feed = { sections: [{ cards: [{ id: "AA123", type: "article", title: "Published news article",
   url: "https://www.msn.com/en-us/news/world/story/ar-AA123", publishedDateTime: "2026-11-09T06:00:00Z",
   provider: { name: "News publisher" }, images: [{ url: "https://th.bing.com/news.jpg" }] }] }] };
+const videos = { subCards: [{ id: "AA2dnoJC", type: "video", title: "Published MSN Short",
+  url: "https://www.msn.com/en-sg/news/other/video/vi-AA2dnoJC", provider: { name: "Video publisher" },
+  images: [{ url: "https://th.bing.com/video.jpg" }], videoMetadata: { playTime: 48 },
+  externalVideoFiles: [{ url: "https://prod-streaming-video-msn-com.akamaized.net/video.mp4", contentType: "video/mp4", width: 360, height: 640 }] }] };
 let server: Server | undefined;
 let origin: string;
 
@@ -21,7 +25,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = new URL(String(input));
     if (url.hostname === "api.bing.com") return new Response(JSON.stringify(["weather", ["weather forecast"]]), { headers: { "Content-Type": "application/json" } });
-    if (url.hostname === "assets.msn.com") return new Response(JSON.stringify(feed), { headers: { "Content-Type": "application/json" } });
+    if (url.hostname === "assets.msn.com") return new Response(JSON.stringify(url.pathname === "/service/MSN/Feed/me" ? videos : feed), { headers: { "Content-Type": "application/json" } });
     return new Response(serp, { headers: { "Content-Type": "text/html" } });
   }));
   vi.mocked(fetchWebPage).mockReset().mockResolvedValue({ sourceUrl: "https://example.com/article",
@@ -87,7 +91,7 @@ describe("standalone public API boundary", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("uses the real adapters for all four public API contracts and never forwards account credentials", async () => {
+  it("uses the real adapters for all five public API contracts and never forwards account credentials", async () => {
     await start();
     const headers = { Origin: allowed, Cookie: "account=private", Authorization: "Bearer private" };
     const suggestions = await call("/api/search-suggestions?query=weather", { headers });
@@ -96,6 +100,7 @@ describe("standalone public API boundary", () => {
     expect(suggestions.headers["access-control-allow-credentials"]).toBeUndefined();
     expect(suggestions.headers["set-cookie"]).toBeUndefined();
     expect(await call("/api/msn-feed", { headers })).toMatchObject({ status: 200, body: { source: "msn", items: [{ id: "AA123" }] } });
+    expect(await call("/api/msn-videos", { headers })).toMatchObject({ status: 200, body: { source: "msn", market: "en-sg", items: [{ id: "AA2dnoJC", duration: 48 }] } });
     const results = await call("/api/bing-serp?query=weather", { headers });
     expect(results).toMatchObject({ status: 200, body: { query: "weather", sourceUrl: "https://www.bing.com/search?q=weather" } });
     expect(await call("/api/web-page?url=https://example.com/article", { headers })).toMatchObject({ status: 200, body: { title: "Original article", sourceUrl: "https://example.com/article" } });

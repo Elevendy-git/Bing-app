@@ -6,7 +6,7 @@ import { PreviewLibraryGroup } from "./PreviewLibraryGroup";
 afterEach(cleanup);
 
 describe("Library preview interaction boundaries", () => {
-  it("keeps artwork inert except the authorized Footer, Multi-cards and Switcher overview interactions", () => {
+  it("keeps artwork inert except the authorized Footer, Multi-cards, videos and Switcher overview interactions", () => {
     const { container } = render(<>{previewComponentGroups.map((group) => (
       <PreviewLibraryGroup key={group.id} group={group} theme="light" showTitle />
     ))}</>);
@@ -16,6 +16,7 @@ describe("Library preview interaction boundaries", () => {
       screen.getByRole("navigation", { name: "IAB footer navigation" }),
       screen.getByRole("button", { name: "Go to slide 1" }).closest("article")!,
       screen.getByRole("group", { name: "Switcher preview" }),
+      screen.getByRole("group", { name: "Shorts videos" }),
     ];
     const inputs = [...container.querySelectorAll("button, input, select, a[href], [tabindex]")];
     expect(inputs.length).toBeGreaterThan(0);

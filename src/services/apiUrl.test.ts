@@ -13,7 +13,7 @@ describe("Public data API routing", () => {
   });
 
   it("routes every public endpoint to the HTTPS backend independently of the Pages path", () => {
-    for (const path of ["/api/search-suggestions", "/api/msn-feed", "/api/bing-serp", "/api/web-page"]) {
+    for (const path of ["/api/search-suggestions", "/api/msn-feed", "/api/msn-videos", "/api/bing-serp", "/api/web-page"]) {
       expect(resolvePublicApiUrl(`${path}?query=a%20b%26c`, " https://bing-backend.onrender.com/ ", "/Bing-app/"))
         .toBe(`https://bing-backend.onrender.com${path}?query=a%20b%26c`);
     }

@@ -1,4 +1,4 @@
-import { AppFooter, AppHeader, AppList, BingSearchBox, FeedCard, FeedEventCard, GlanceCard, GlanceCardGroup, Switcher, TabsCard } from "./components";
+import { AppFooter, AppHeader, AppList, BingSearchBox, FeedCard, FeedEventCard, FeedVideoCard, FeedVideoGroup, GlanceCard, GlanceCardGroup, Switcher, TabsCard } from "./components";
 import { MSN_FEED_MOCK } from "./components/FeedCard/FeedCard.mocks";
 import type { PreviewComponentGroup } from "./components/PreviewWorkbench";
 import { IOSStatusBarOverview, IOSKeyboardOverview, IOSHomeIndicatorOverview } from "./components/IOSNative/IOSNative.examples";
@@ -90,6 +90,8 @@ export const previewComponentGroups: readonly PreviewComponentGroup[] = [
   {
     id: "feed-card", title: "Feed Card", category: "content",
     items: [
+      { id: "video", title: "Video card", keywords: ["Shorts", "YouTube"], content: <FeedVideoCard /> },
+      { id: "video-group", title: "Video group", keywords: ["Shorts", "YouTube"], fullWidth: true, interactive: true, content: <FeedVideoGroup /> },
       { id: "single", title: "Single card", content: <FeedCard variant="single" {...MSN_FEED_MOCK.single} /> },
       { id: "watch", title: "Watch", content: <FeedCard variant="watch" {...MSN_FEED_MOCK.watch} /> },
       { id: "multi", title: "Multi-cards", interactive: true, content: <FeedCard variant="multi" slides={MSN_FEED_MOCK.multi} /> },

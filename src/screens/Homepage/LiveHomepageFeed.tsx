@@ -3,6 +3,7 @@ import { FeedCard, type FeedCardItem, type FeedMoreOptionsHandler, type FeedArti
 import { fetchMsnFeed, newsElapsedTime, type MsnFeed } from "../../services/msnFeed";
 import { awaitPublicApiReady } from "../../services/publicApiReady";
 import { HomepageEvents } from "./HomepageEvents";
+import { LiveHomepageVideos } from "./LiveHomepageVideos";
 import styles from "./Homepage.module.css";
 import liveStyles from "./LiveHomepageFeed.module.css";
 
@@ -167,11 +168,12 @@ export function LiveHomepageFeed({ scrollRef, active = true, onMoreOptions, onOp
     ...cards.slice(1 + carousel.length).map(item => card(item)),
   ] : [];
   if (placements.length >= 3) placements.splice(3, 0, <HomepageEvents key="homepage-events" />);
+  if (loading && loading.kind !== "refresh") placements.push(...Array.from({ length: feed ? 1 : 3 }, (_, index) => <FeedCard key={`loading-${index}`} variant="loading"
+    className={styles.feedCard} mediaAspectRatio={312 / 172} />));
+  placements.splice(2, 0, <LiveHomepageVideos key="homepage-videos" className={styles.feedVideos} active={active} />);
   return <section className={styles.feed} aria-label="Home feed" aria-busy={Boolean(loading)}
     data-feed-source="msn" data-fetched-at={feed?.fetchedAt} data-article-count={cards?.length ?? 0}>
     {placements}
-    {loading && loading.kind !== "refresh" && Array.from({ length: feed ? 1 : 3 }, (_, index) => <FeedCard key={`loading-${index}`} variant="loading"
-      className={styles.feedCard} mediaAspectRatio={312 / 172} />)}
     {error && <div className={liveStyles.message} role="status">
       <p>{error.kind === "refresh" ? "News couldn’t refresh" : feed ? "More news couldn’t load" : "News couldn’t load"}</p>
       <button type="button" onClick={() => void loadPage(error)}>Try again</button>

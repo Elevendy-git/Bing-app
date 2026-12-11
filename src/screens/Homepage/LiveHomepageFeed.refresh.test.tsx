@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LiveHomepageFeed } from "./LiveHomepageFeed";
 import type { MsnFeed } from "../../services/msnFeed";
 
+vi.mock("./LiveHomepageVideos", async () => {
+  const { FeedVideoGroup } = await import("../../components/FeedCard");
+  return { LiveHomepageVideos: ({ className }: { className?: string }) => <FeedVideoGroup className={className} /> };
+});
+
 const minute = 60_000;
 let now: number;
 let observers: { callback: IntersectionObserverCallback; disconnected: boolean }[];
@@ -187,7 +192,7 @@ describe("Homepage news freshness", () => {
       .mockResolvedValueOnce(response(snapshot("New")));
     render(<LiveHomepageFeed />);
     expect(await screen.findByText("News couldn’t load")).toBeVisible();
-    expect(screen.queryByRole("article")).toBeNull();
+    expect(screen.queryAllByRole("article").filter(article => article.dataset.feedCard !== "video")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "New story 0" })).toBeVisible();
   });

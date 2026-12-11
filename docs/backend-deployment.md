@@ -66,6 +66,7 @@ and do not store queries, account identities, cookies or history.
 | `GET /health` | None | `{ "status": "ok" }` independent of upstream availability. |
 | `GET /api/search-suggestions` | `query` | Live autocomplete's `[query, suggestions]` JSON; Bing first, Google if Bing is unavailable. |
 | `GET /api/msn-feed` | Optional opaque `cursor` | Existing MSN public feed JSON and continuation cursor. |
+| `GET /api/msn-videos` | None | Up to 12 real portrait videos from MSN’s public Watch Shorts channel, with publisher, poster, duration and MP4 source. |
 | `GET /api/bing-serp` | `query` | Bing mobile HTML; if unavailable, actual DuckDuckGo organic results with visible attribution and provider metadata. |
 | `GET /api/web-page` | `url` | Sanitized public article/page document and page metadata. |
 
@@ -97,7 +98,7 @@ Upstream bodies and timeouts retain their existing limits, and scripts are remov
 from page previews. The app emits no request or query logs.
 
 Free Render services sleep after inactivity and can take time to wake. The
-frontend shares a `/health` readiness check across suggestions, Feed, SERP and
+frontend shares a `/health` readiness check across suggestions, news, videos, SERP and
 webpage requests, allowing up to 65 seconds for startup before each provider's
 normal deadline begins. Cancellation releases an unused wake request. This does
 not poll in the background to keep the service awake. A failed startup or provider
