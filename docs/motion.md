@@ -761,37 +761,17 @@ Playback state changes add no custom transition, duration, easing or spring.
 
 ### Shorts scrolling
 
-The Shorts row retains native horizontal free scrolling, without card snapping
-or an animated scroll target. Scrolling still updates which visible video
-preview plays; the inline playback policy above is unchanged.
+The user's reference is the existing Upcoming events row. Both rows use the
+same native horizontal scroll configuration: a flex row with a 12 px gap,
+`overflow-x: auto` and `overscroll-behavior-x: contain`. Shorts preserves its
+screen-edge viewport and 20 px content inset. There is no custom wheel handler,
+track transform, card snapping or animated scroll target. Scrolling still
+updates which visible preview plays; the inline playback policy above is
+unchanged.
 
-Per the user's follow-up, reaching the first card has a small edge rebound.
-Checked [UIScrollView.bounces](https://developer.apple.com/documentation/uikit/uiscrollview/bounces),
-[alwaysBounceHorizontal](https://developer.apple.com/documentation/uikit/uiscrollview/alwaysbouncehorizontal)
-and [WWDC23: Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/).
-The established iOS analogy is pulling past a scroll view's leading content edge
-and returning to that edge to indicate the end. Apple documents this behavior,
-not an iOS 27 rubber-band formula, displacement cap or spring coefficient.
-`alwaysBounceHorizontal` concerns content smaller than the viewport; it is not
-a stronger rebound setting.
-
-Touch scrolling retains the browser's native edge feedback. The desktop
-wheel/trackpad fallback only consumes the unused negative horizontal delta when
-it would cross the leading edge. It prevents that wheel event's native action
-before drawing a positive translation on the inner track, so the two effects
-do not accumulate. If a browser already reports a negative native `scrollLeft`,
-leave it in charge and clear the fallback. Middle scrolling, vertical gestures,
-zoom gestures and the far end remain native; no per-card snapping is restored.
-
-For this web prototype, `iosFeedVideoEdge` limits extra travel to 56 CSS pixels
-with `maxPull * (0.4 * distance) / (maxPull + 0.4 * distance)`. After 60 ms without
-a horizontal wheel event, restore only the track translation with
-`iosMotion.videoEdgeReturn`: mass 1, stiffness 520, damping 42, rest speed 3 and
-rest delta 0.2. Do not animate the native scroll position. These coefficients,
-the 16 px line-wheel conversion, cap and idle interval are web tuning, not
-Apple-published system constants. The return is clamped at zero to avoid another
-inward oscillation. Reverse input consumes the currently visible stretch first
-and then resumes native scrolling. A new wheel input takes over at the drawn
-position; cancellation tokens prevent a stopped animation from writing back.
-Reduce Motion disables the custom translation entirely. Inactive/unmounted rows
-cancel the pending return and clear the track transform.
+Checked [UIScrollView.bounces](https://developer.apple.com/documentation/uikit/uiscrollview/bounces):
+the established iOS analogy is the native content-edge rebound that indicates
+the end of a scroll view. The browser/OS owns the rebound, deceleration and
+interruption behavior, exactly as for event cards. Availability follows the
+browser and input device. No custom duration, displacement or spring coefficient
+is assigned or claimed as an Apple system constant.

@@ -145,7 +145,8 @@ button.audioButton { cursor: pointer; }
   font-feature-settings: "calt" off;
 }
 .cards {
-  display: block;
+  display: flex;
+  gap: 12px;
   width: calc(100% + 2 * var(--gnrc-video-group-inset));
   min-width: 0;
   margin-inline: calc(-1 * var(--gnrc-video-group-inset));
@@ -154,7 +155,6 @@ button.audioButton { cursor: pointer; }
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
-.track { display: flex; width: max-content; min-width: 100%; gap: 12px; }
 .cards::-webkit-scrollbar { display: none; }
 .cards:focus-visible { outline: 2px solid var(--gnrc-color-app-list-accent); outline-offset: 2px; border-radius: 28px; }
 /* Figma's Text Semibold face at weight 550; the shared regular face covers 400–599. */

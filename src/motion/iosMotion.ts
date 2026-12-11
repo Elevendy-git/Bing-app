@@ -33,8 +33,6 @@ export const iosMotion = {
   listCollapse: { type: "tween", duration: 0.24, ease: settle },
   itemExit: { type: "tween", duration: 0.14, ease: "easeOut" },
   carousel: { type: "spring", mass: 1, stiffness: 460, damping: 43 },
-  // Leading-edge wheel feedback only; web tuning, not UIScrollView constants.
-  videoEdgeReturn: { type: "spring", mass: 1, stiffness: 520, damping: 42, restSpeed: 3, restDelta: 0.2 },
   scene: { type: "tween", duration: 0.28, ease: settle },
   toast: { type: "tween", duration: 0.22, ease: settle },
   disclosure: { type: "spring", mass: 1, stiffness: disclosureFrequency ** 2, damping: 2 * disclosureFrequency },
@@ -59,14 +57,6 @@ export const iosFeedGesture = { tapSlop: 6 };
 /** Video playback visibility; web tuning, not an Apple constant. */
 export const iosFeedVideo = {
   visibilityThreshold: 0.5,
-} as const;
-
-/** Bounded leading-edge pull for desktop wheel input; touch keeps native scrolling. */
-export const iosFeedVideoEdge = {
-  resistance: 0.4,
-  maxPull: 56,
-  wheelIdleMs: 60,
-  wheelLinePixels: 16,
 } as const;
 
 /** Transient lens feedback; resting geometry and fills still come from Figma. */

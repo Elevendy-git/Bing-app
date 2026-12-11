@@ -3,7 +3,6 @@ import { Speaker216Regular } from "@fluentui/react-icons";
 import { useReducedMotion } from "motion/react";
 import { iosFeedVideo } from "../../motion/iosMotion";
 import { DEFAULT_FEED_VIDEOS, type FeedVideoItem } from "./FeedVideoCard.data";
-import { useFeedVideoEdgeBounce } from "./useFeedVideoEdgeBounce";
 import styles from "./FeedVideoCard.module.css";
 
 const youtubeMark = new URL("./assets/video/youtube.svg", import.meta.url).href;
@@ -107,7 +106,6 @@ export interface FeedVideoGroupProps {
 export function FeedVideoGroup({ items = DEFAULT_FEED_VIDEOS, title = "Shorts", className, active = true, loading = false, emptyContent }: FeedVideoGroupProps) {
   const headingId = useId();
   const rowRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
   const [leadingId, setLeadingId] = useState(items[0]?.id);
   const leadingRef = useRef(leadingId);
   const layoutRef = useRef<{ width: number; cards: { id: string; left: number; width: number }[] }>({ width: 0, cards: [] });
@@ -116,7 +114,7 @@ export function FeedVideoGroup({ items = DEFAULT_FEED_VIDEOS, title = "Shorts", 
     const row = rowRef.current;
     if (!row) return;
     const layout = layoutRef.current;
-    const offset = row.scrollLeft - (Number(row.dataset.videoEdgePull) || 0);
+    const offset = row.scrollLeft;
     let best: typeof layout.cards[number] | undefined;
     let bestRatio = 0;
     for (const card of layout.cards) {
@@ -128,7 +126,6 @@ export function FeedVideoGroup({ items = DEFAULT_FEED_VIDEOS, title = "Shorts", 
     const id = best?.id;
     if (id && id !== leadingRef.current) { leadingRef.current = id; setLeadingId(id); }
   }, []);
-  useFeedVideoEdgeBounce(rowRef, trackRef, updateLeadingCard, active && !loading && items.length > 1);
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
@@ -139,7 +136,7 @@ export function FeedVideoGroup({ items = DEFAULT_FEED_VIDEOS, title = "Shorts", 
         width: viewport.width / scale,
         cards: [...row.querySelectorAll<HTMLElement>('[data-feed-card="video"]')].map(card => {
           const rect = card.getBoundingClientRect();
-          return { id: card.dataset.videoId!, left: row.scrollLeft + (rect.left - viewport.left) / scale - (Number(row.dataset.videoEdgePull) || 0), width: rect.width / scale };
+          return { id: card.dataset.videoId!, left: row.scrollLeft + (rect.left - viewport.left) / scale, width: rect.width / scale };
         }),
       };
       updateLeadingCard();
@@ -155,12 +152,10 @@ export function FeedVideoGroup({ items = DEFAULT_FEED_VIDEOS, title = "Shorts", 
       <h2 className={styles.heading} id={headingId}>{title}</h2>
       <div ref={rowRef} className={styles.cards} tabIndex={0} role="group" aria-label={`${title} videos`}
         onScroll={updateLeadingCard}>
-        <div ref={trackRef} className={styles.track}>
         {loading ? Array.from({length: 4}, (_, index) => <div key={index} className={`${styles.card} ${styles.loadingCard}`} aria-label="Loading video" />)
           : items.length ? items.map((item, index) => <FeedVideoCard key={item.id} item={item} active={active}
             autoPlay={item.id === selectedId} imageLoading={index < 2 ? "eager" : "lazy"} />)
             : emptyContent}
-        </div>
       </div>
     </section>
   );
