@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { FeedCard, type FeedCardItem, type FeedMoreOptionsHandler, type FeedArticleOpenHandler } from "../../components/FeedCard";
+import { FeedCard, FeedCustomizeCard, FeedTopStoriesCard, type FeedCardItem, type FeedMoreOptionsHandler, type FeedArticleOpenHandler } from "../../components/FeedCard";
 import { fetchMsnFeed, newsElapsedTime, type MsnFeed } from "../../services/msnFeed";
 import { awaitPublicApiReady } from "../../services/publicApiReady";
 import { HomepageEvents } from "./HomepageEvents";
@@ -158,6 +158,16 @@ export function LiveHomepageFeed({ scrollRef, active = true, onMoreOptions, onOp
     onMoreOptions={onMoreOptions} onOpenArticle={onOpenArticle}
     className={styles.feedCard} mediaAspectRatio={312 / 172} imageLoading={eager ? "eager" : "lazy"} />;
   const carousel = cards?.slice(1, Math.min(firstPageCount.current, 6)) ?? [];
+  // Only group complete sets from the first edition. Appending a continuation
+  // must not move an already displayed single story into a new composition.
+  const topStoriesStart = 7;
+  const topStoriesCount = Math.min(15, Math.floor(Math.max(0, firstPageCount.current - topStoriesStart) / 3) * 3);
+  const topStories = cards?.slice(topStoriesStart, topStoriesStart + topStoriesCount) ?? [];
+  // Keep the prompt after at most two singles from this edition, rather than
+  // moving it farther down as continuation pages arrive.
+  const customizeAfterSingles = Math.min(2, Math.max(0, firstPageCount.current - topStoriesStart - topStoriesCount));
+  const remaining = cards?.filter((_, index) => index >= 1 + carousel.length
+    && (index < topStoriesStart || index >= topStoriesStart + topStoriesCount)) ?? [];
   // Count each rendered news card once, including a multi-story carousel.
   // Keep the event row outside MSN's article data and continuation cursor.
   const placements = cards?.length ? [
@@ -165,9 +175,16 @@ export function LiveHomepageFeed({ scrollRef, active = true, onMoreOptions, onOp
     ...(carousel.length > 1 ? [<FeedCard key={`carousel:${carousel.map(item => item.id).join("-")}`} {...carousel[0]} slides={carousel}
       onMoreOptions={onMoreOptions} onOpenArticle={onOpenArticle}
       variant="multi" className={styles.feedCard} mediaAspectRatio={312 / 172} imageLoading="lazy" />] : carousel.map(item => card(item))),
-    ...cards.slice(1 + carousel.length).map(item => card(item)),
+    ...remaining.map(item => card(item)),
   ] : [];
-  if (placements.length >= 3) placements.splice(3, 0, <HomepageEvents key="homepage-events" />);
+  if (placements.length >= 3) {
+    placements.splice(3, 0,
+      <HomepageEvents key="homepage-events" />,
+      ...(topStories.length ? [<FeedTopStoriesCard key={`top-stories:${topStories.map(item => item.id).join("-")}`}
+        items={topStories} className={styles.feedCard} onOpenArticle={onOpenArticle} />] : []));
+    placements.splice(4 + Number(Boolean(topStories.length)) + customizeAfterSingles, 0,
+      <FeedCustomizeCard key="homepage-customize" className={styles.feedCard} />);
+  }
   if (loading && loading.kind !== "refresh") placements.push(...Array.from({ length: feed ? 1 : 3 }, (_, index) => <FeedCard key={`loading-${index}`} variant="loading"
     className={styles.feedCard} mediaAspectRatio={312 / 172} />));
   placements.splice(2, 0, <LiveHomepageVideos key="homepage-videos" className={styles.feedVideos} active={active} />);

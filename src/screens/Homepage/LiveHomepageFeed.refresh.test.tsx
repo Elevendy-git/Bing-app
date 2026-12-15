@@ -11,9 +11,9 @@ vi.mock("./LiveHomepageVideos", async () => {
 const minute = 60_000;
 let now: number;
 let observers: { callback: IntersectionObserverCallback; disconnected: boolean }[];
-const snapshot = (name: string, nextCursor: string | null = null): MsnFeed => ({
+const snapshot = (name: string, nextCursor: string | null = null, count = 8): MsnFeed => ({
   source: "msn", market: "en-us", fetchedAt: new Date(now).toISOString(), nextCursor,
-  items: Array.from({ length: 8 }, (_, index) => ({
+  items: Array.from({ length: count }, (_, index) => ({
     id: `${name}-${index}`, title: `${name} story ${index}`, url: `https://www.msn.com/${name}/${index}`,
     imageSrc: `https://th.bing.com/${name}-${index}.jpg`, imageAlt: `${name} photo ${index}`,
     publisher: "Publisher", publisherLogoSrc: null, publishedAt: new Date(now - minute).toISOString(),
@@ -56,6 +56,28 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Homepage news freshness", () => {
+  it("can compose Top stories from a refreshed first page without grouping the previous edition", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(response(snapshot("Old")))
+      .mockResolvedValueOnce(response(snapshot("New", null, 12)));
+    render(<LiveHomepageFeed />);
+    await screen.findByRole("heading", { name: "Old story 0" });
+    expect(screen.queryByRole("article", { name: "Top stories" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Home feed" }).children[6])
+      .toBe(screen.getByRole("article", { name: "Customize your feed" }));
+    now += 6 * minute;
+    fireEvent.focus(window);
+    await screen.findByRole("heading", { name: "New story 0" });
+    const top = screen.getByRole("article", { name: "Top stories" });
+    expect(top).toContainElement(screen.getByRole("heading", { name: "New story 7" }));
+    expect(top).toContainElement(screen.getByRole("heading", { name: "New story 9" }));
+    expect(top).not.toContainElement(screen.getByRole("heading", { name: "New story 10" }));
+    expect(top.nextElementSibling).toContainElement(screen.getByRole("heading", { name: "New story 10" }));
+    expect(top.nextElementSibling?.nextElementSibling).toContainElement(screen.getByRole("heading", { name: "New story 11" }));
+    expect(top.nextElementSibling?.nextElementSibling?.nextElementSibling)
+      .toBe(screen.getByRole("article", { name: "Customize your feed" }));
+    expect(screen.queryByRole("heading", { name: "Old story 7" })).toBeNull();
+  });
+
   it("refreshes an expired home visit once, skipping fresh, hidden and inactive visits", async () => {
     const refresh = deferredResponse();
     vi.mocked(fetch).mockResolvedValueOnce(response(snapshot("Old", "old-page-2")))

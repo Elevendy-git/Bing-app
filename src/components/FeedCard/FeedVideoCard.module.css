@@ -91,16 +91,16 @@ video.image { pointer-events: none; }
 .publisherMark .dynamicLogo { width: 16px; height: 16px; border-radius: inherit; object-fit: cover; }
 .publisher { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px; font-size: 12px; font-weight: 420; line-height: 16px; }
 .title {
-  display: -webkit-box;
-  max-height: 40px;
+  display: block;
+  max-height: var(--gnrc-line-height-functional-body-small);
   margin: 0 2px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: "Feed Video Semibold", var(--gnrc-font-family-functional);
   font-size: var(--gnrc-font-size-functional-body-small);
   font-weight: var(--gnrc-font-weight-functional-medium);
   line-height: var(--gnrc-line-height-functional-body-small);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .audioButton {

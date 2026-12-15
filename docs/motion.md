@@ -775,3 +775,45 @@ the end of a scroll view. The browser/OS owns the rebound, deceleration and
 interruption behavior, exactly as for event cards. Availability follows the
 browser and input device. No custom duration, displacement or spring coefficient
 is assigned or claimed as an Apple system constant.
+
+## Top stories shared feed carousel — 15 December 2026
+
+Rechecked [UIScrollView.isPagingEnabled](https://developer.apple.com/documentation/uikit/uiscrollview/ispagingenabled),
+[UIScrollView.isDirectionalLockEnabled](https://developer.apple.com/documentation/uikit/uiscrollview/isdirectionallockenabled)
+and [Apple HIG: Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
+before updating this interaction. The established native analogy is paged content
+with gesture-axis arbitration inside a vertically scrolling feed. Apple documents
+bounds-sized paging stops and optional initial-axis locking, while diagonal drags
+may remain unlocked. HIG calls for purposeful, gesture-consistent, brief and
+interruptible motion, with motion made optional.
+
+The user's explicit reference is the normal news `MultiCardCarousel`. Top stories
+and Multi-cards therefore share `useFeedCarousel`, including its 12 px page gap
+and transform-based track. Mouse and touch movement follow the pointer directly
+after the shared 6 px tap slop. Horizontal intent must win before the carousel
+claims the gesture; `touch-action: pan-y` leaves vertical scrolling with the
+containing feed. Direction ownership lasts through the press, and moved or
+cancelled gestures cannot open an article. Drag coordinates account for phone
+preview scaling, and re-grabbing continues from the currently drawn `x`.
+
+The release threshold is the existing `min(56 logical px, 18% of viewport width)`;
+edge movement keeps the existing 0.28 resistance. Release, pagination buttons and
+keyboard paging all use `iosMotion.carousel`: mass 1, stiffness 460 and damping
+43, with no fixed animation duration. Under `prefers-reduced-motion: reduce`,
+the shared carousel applies the selected destination immediately.
+
+Horizontal trackpad/wheel input uses the same hook and spring through a native
+`wheel` listener with `{ passive: false }`. Ctrl-wheel pinch gestures, vertical
+dominance and direction ties remain with the browser. A horizontal burst must
+accumulate the same page-change threshold, then flips one page; its remaining
+inertia cannot keep flipping pages. An event gap greater than
+`iosFeedGesture.wheelIdleMs = 160` ms begins a new burst, and a new pointer press
+also resets the burst. Nonpixel `deltaMode` input is normalized to a discrete
+page request. The 160 ms value groups wheel input; it is not an animation duration.
+
+The user's chosen reference takes precedence over a separately inferred native
+interaction. The page gap, slop, threshold, edge resistance, wheel grouping
+interval and spring coefficients are shared web-prototype tuning in
+`src/motion/iosMotion.ts`. Apple publishes the behavioral and accessibility
+guidance above, not these values; they are not exact iOS 27 paging, deceleration
+or rubber-band constants.

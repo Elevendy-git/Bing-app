@@ -34,6 +34,25 @@ It adds the title-bar layout, original weather artwork, wallpaper crop. `classNa
 their Library examples retain their default widths. FeedCard's optional `mediaAspectRatio`
 matches the homepage image's 312:172 ratio.
 
+The Shorts group stays in the third feed position. Events near you follows three
+news placements, counting the article carousel as one, with Top stories next.
+Customize feed follows up to two trailing single stories from the initial page;
+if fewer than two are available, it appears after those available stories and
+keeps that position when more pages append. A refreshed first page may choose a
+new position. Editions initially too short to show events reveal the prompt
+after events when the third news placement arrives. The static preset places it
+after Top stories and the existing Yahoo article without adding extra stories.
+The live Top stories card consumes complete
+groups of three distinct articles from the initial page, starting with article
+index 7 and capped at fifteen articles. Its article range is fixed for that
+edition: continuation pages append single cards without moving existing stories
+into the group, and a refreshed first page may compose a new group. A first-page
+remainder of fewer than three stays as single cards. The card retains each
+article's MSN destination, source, image focal point and lazy loading. The
+Customize card can be dismissed; its Get started callback is available to hosts,
+while no preference-settings destination is assigned. Static Homepage and
+Library presets use the supplied Figma examples without making news requests.
+
 `privateMode` selects the existing `<Avatar variant="private" />`, following
 C2 [title bar `1070:59188`](https://www.figma.com/design/vA59dRO3b38EcRK1JY8N6w/?node-id=1070-59188).
 It is the sole Homepage visual difference: a 40 × 40 #282d3e circle with the

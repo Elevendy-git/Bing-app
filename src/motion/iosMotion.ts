@@ -51,8 +51,15 @@ export const iosMenuMotion = {
   collapsed: { scale: 0.96, y: -4 },
 };
 
-/** Device-pixel gesture tuning; not a published UIScrollView threshold. */
-export const iosFeedGesture = { tapSlop: 6 };
+/** Web gesture tuning; not published UIScrollView thresholds. */
+export const iosFeedGesture = {
+  tapSlop: 6,
+  pageGap: 12,
+  pageThresholdMax: 56,
+  pageThresholdRatio: 0.18,
+  edgeResistance: 0.28,
+  wheelIdleMs: 160,
+};
 
 /** Video playback visibility; web tuning, not an Apple constant. */
 export const iosFeedVideo = {

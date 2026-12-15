@@ -208,6 +208,19 @@
   width: 100%;
   flex: none;
 }
+.eventsGroup { display: flex; width: 100%; min-width: 0; flex: none; flex-direction: column; gap: 10px; }
+.eventsHeading {
+  height: 26px;
+  margin: 0;
+  padding: 0 var(--gnrc-spacing-component-base-100);
+  color: var(--gnrc-color-feed-card-foreground-primary);
+  font-family: var(--gnrc-font-family-functional);
+  font-size: 20px;
+  font-weight: var(--gnrc-font-weight-functional-strong);
+  line-height: 26px;
+  letter-spacing: -0.2px;
+  font-feature-settings: "calt" off;
+}
 .events { display: flex; width: 100%; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .events::-webkit-scrollbar { display: none; }
 .events:focus-visible { outline: 2px solid var(--gnrc-color-app-list-accent); outline-offset: -2px; border-radius: var(--gnrc-border-radius-card-body); }

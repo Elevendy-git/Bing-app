@@ -4,17 +4,12 @@ import {
   Send24Regular,
 } from "@fluentui/react-icons";
 import {
-  useRef,
-  useState,
-  useEffect,
-  useLayoutEffect,
   type CSSProperties,
   type KeyboardEvent,
-  type PointerEvent,
   type MouseEventHandler,
 } from "react";
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { iosFeedGesture, iosMotion } from "../../motion/iosMotion";
+import { motion } from "motion/react";
+import { useFeedCarousel } from "./useFeedCarousel";
 import {
   FEED_CARD_AD_IMAGE,
   FEED_CARD_MULTI_IMAGE,
@@ -137,8 +132,6 @@ const DEFAULT_MULTI_SLIDES: FeedCardItem[] = [
     title: "How Collectible Art Toys Became This Year’s Surprise Design Obsession",
   },
 ];
-
-const MULTI_SLIDE_GAP = 12;
 
 function articleAction({ url, title }: Pick<FeedCardItem, "url" | "title">, onOpen?: FeedArticleOpenHandler) {
   return url && onOpen ? () => onOpen({ url, title }) : undefined;
@@ -313,118 +306,9 @@ function CardBody({
 function MultiCardCarousel({ slides, activeSlideIndex, onActiveSlideChange, onMoreOptions, onOpenArticle, imageLoading = "lazy" }: {
   slides: FeedCardItem[];
 } & Pick<FeedCardProps, "activeSlideIndex" | "onActiveSlideChange" | "onMoreOptions" | "onOpenArticle" | "imageLoading">) {
-  const [internalIndex, setInternalIndex] = useState(0);
-  const activeIndex = Math.max(0, Math.min(slides.length - 1, activeSlideIndex ?? internalIndex));
-  const [isDragging, setIsDragging] = useState(false);
-  const [width, setWidth] = useState(318);
-  const x = useMotionValue(-activeIndex * (318 + MULTI_SLIDE_GAP));
-  const reducedMotion = useReducedMotion();
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{ pointerId: number; pointer: number; pointerY: number; position: number; scale: number; index: number;
-    axis: "pending" | "horizontal" | "vertical" } | null>(null);
-  const dragOffsetRef = useRef(0);
-  const suppressClick = useRef(false);
-  const activeIndexRef = useRef(activeIndex);
-  activeIndexRef.current = activeIndex;
-
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const measure = () => {
-      if (!viewport.clientWidth) return;
-      setWidth(viewport.clientWidth);
-      // A canvas resize or initial controlled state is layout, not navigation.
-      x.jump(-activeIndexRef.current * (viewport.clientWidth + MULTI_SLIDE_GAP));
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(viewport);
-    return () => observer.disconnect();
-  }, [x]);
-  useEffect(() => {
-    if (isDragging) return;
-    // A layout-effect measurement can precede its setState render on mount.
-    const currentWidth = viewportRef.current?.clientWidth || width;
-    const target = -activeIndex * (currentWidth + MULTI_SLIDE_GAP);
-    if (x.get() === target) return;
-    if (reducedMotion) { x.jump(target); return; }
-    const animation = animate(x, target, iosMotion.carousel);
-    return () => animation.stop();
-  }, [activeIndex, isDragging, width, x, reducedMotion]);
-
-  const moveTo = (index: number) => {
-    const nextIndex = Math.max(0, Math.min(slides.length - 1, index));
-    if (activeSlideIndex === undefined) setInternalIndex(nextIndex);
-    onActiveSlideChange?.(nextIndex);
-    dragOffsetRef.current = 0;
-  };
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (dragStartRef.current) return;
-    suppressClick.current = false;
-    if ((event.target as Element).closest?.("button:not([data-feed-open])")) return;
-
-    const viewport = viewportRef.current;
-    const scale = viewport?.clientWidth ? viewport.getBoundingClientRect().width / viewport.clientWidth : 1;
-    x.stop();
-    const position = x.get();
-    dragStartRef.current = { pointerId: event.pointerId, pointer: event.clientX, pointerY: event.clientY, position, scale: scale || 1, axis: "pending",
-      index: Math.max(0, Math.min(slides.length - 1, Math.round(-position / (width + MULTI_SLIDE_GAP)))) };
-    dragOffsetRef.current = 0;
-    setIsDragging(true);
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = dragStartRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    const nextOffset = (event.clientX - drag.pointer) / drag.scale;
-    const verticalOffset = (event.clientY - drag.pointerY) / drag.scale;
-    if (Math.max(Math.abs(nextOffset), Math.abs(verticalOffset)) > iosFeedGesture.tapSlop) suppressClick.current = true;
-    if (drag.axis === "pending") {
-      if (!suppressClick.current) return;
-      // Resolve intent before moving the track. A vertical gesture belongs to the
-      // feed for the rest of this press, even if it later moves sideways.
-      drag.axis = Math.abs(nextOffset) > Math.abs(verticalOffset) ? "horizontal" : "vertical";
-    }
-    if (drag.axis !== "horizontal") return;
-    if (!event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-    }
-    let position = drag.position + nextOffset;
-    const end = -(slides.length - 1) * (width + MULTI_SLIDE_GAP);
-    if (position > 0) position *= 0.28;
-    else if (position < end) position = end + (position - end) * 0.28;
-    dragOffsetRef.current = nextOffset;
-    x.set(position);
-  };
-
-  const finishDrag = (event: PointerEvent<HTMLDivElement>, cancelled = false) => {
-    const drag = dragStartRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    if (cancelled) suppressClick.current = true;
-
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    const threshold = Math.min(56, width * 0.18);
-    const offset = dragOffsetRef.current;
-    let nextIndex = drag.index;
-
-    if (!cancelled && Math.abs(offset) >= threshold) {
-      nextIndex += offset < 0 ? 1 : -1;
-    }
-
-    dragStartRef.current = null;
-    setIsDragging(false);
-    dragOffsetRef.current = 0;
-    // Clicks and vertical scrolling resume an interrupted settling animation
-    // without changing selection. Only a recognized horizontal drag pages.
-    if (drag.axis === "horizontal") moveTo(nextIndex);
-  };
+  const { activeIndex, isDragging, viewportRef, x, moveTo, pointerHandlers } = useFeedCarousel({
+    count: slides.length, activeIndex: activeSlideIndex, onActiveIndexChange: onActiveSlideChange,
+  });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowLeft") {
@@ -447,16 +331,7 @@ function MultiCardCarousel({ slides, activeSlideIndex, onActiveSlideChange, onMo
         aria-label={`Slide ${activeIndex + 1} of ${slides.length}: ${slides[activeIndex].title}`}
         tabIndex={0}
         onKeyDown={handleKeyDown}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={(event) => finishDrag(event, true)}
-        onPointerLeave={event => {
-          if (!event.currentTarget.hasPointerCapture?.(event.pointerId)) finishDrag(event, true);
-        }}
-        onClickCapture={event => {
-          if (suppressClick.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); }
-        }}
+        {...pointerHandlers}
       >
         <motion.div
           className={styles.multiTrack}

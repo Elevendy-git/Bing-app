@@ -1,4 +1,4 @@
-import { FeedCard, FeedVideoGroup, type FeedCardItem, type FeedMoreOptionsHandler } from "../../components/FeedCard";
+import { FeedCard, FeedCustomizeCard, FeedTopStoriesCard, FeedVideoGroup, type FeedCardItem, type FeedMoreOptionsHandler } from "../../components/FeedCard";
 import { HomepageEvents } from "./HomepageEvents";
 import styles from "./Homepage.module.css";
 
@@ -36,11 +36,13 @@ export function HomepageFeed({ onMoreOptions }: { onMoreOptions?: FeedMoreOption
         variant="ad" imageSrc={ad} imageAlt="Colorful collectible characters on a surreal landscape"
         publisher="Reddit" elapsedTime="2h" title="How Emerging Technologies are Reshaping the Future of Work" />
       <HomepageEvents />
+      <FeedTopStoriesCard className={styles.feedCard} />
       <FeedCard className={styles.feedCard} mediaAspectRatio={312 / 172}
         imageSrc={forgiveness} imageAlt="Forest landscape accompanying an article about interface design"
         onMoreOptions={onMoreOptions}
         publisher="Yahoo!" publisherLogoSrc={yahoo} elapsedTime="31m"
         title="Designing for forgiveness- How to create 3herror-tolerant interfaces" />
+      <FeedCustomizeCard className={styles.feedCard} />
     </section>
   );
 }
